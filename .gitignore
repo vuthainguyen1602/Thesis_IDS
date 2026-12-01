@@ -39,6 +39,8 @@ thesis/main.pdf
 *.snm
 *.vrb
 slides/*/main.pdf
+slides/*/script.pdf
+slides/*/script.tex
 slides/*/main_notes.pdf
 
 # Keep exported PDFs and slides here
