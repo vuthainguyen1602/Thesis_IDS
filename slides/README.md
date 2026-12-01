@@ -8,7 +8,7 @@ Numbers must match the manuscripts in every deck.
 
 | Deck | Language | Length | Output PDF |
 |---|---|---|---|
-| `soict2026/` | English | ~8:30 of a 15-min slot (10 talk slides + 3 section pages + references + 7 backup = 23 pages) | `output/pdfs/SOICT2026_slides.pdf` |
+| `soict2026/` | English | ~9:00 of a 15-min slot (outline + 10 talk slides + 3 section pages + references + 7 backup = 24 pages) | `output/pdfs/SOICT2026_slides.pdf` |
 | `soict2026_vi/` | Vietnamese | ~12:30, detailed (14 talk slides + 3 section pages + references + 6 backup = 26 pages) | `output/pdfs/SOICT2026_slides_vi.pdf` |
 | `fair2026/` | English | 7 min (8 talk slides + 3 section pages + references + 5 backup = 19 pages) | `output/pdfs/FAIR2026_slides.pdf` |
 | `fair2026_vi/` | Vietnamese | ~10 min, detailed (outline + 11 talk slides + 3 section pages + references + 10 backup = 28 pages) | `output/pdfs/FAIR2026_slides_vi.pdf` |
@@ -50,7 +50,7 @@ font fallback chain (TeX Gyre Heros → Helvetica Neue → Arial → TeX Gyre Te
 ## Speaker notes
 
 Every content frame carries a `\note{}` with what to say and what to emphasise.
-In `fair2026_vi` each note has two parts: `\say` is a script that can be read
+In `fair2026_vi` and `soict2026` each note has two parts: `\say` is a script that can be read
 almost verbatim, `\ifasked` holds the detail to use only if a question comes.
 `NOTES=1` builds a two-screen PDF (slide left, notes right) for presenter mode
 in a PDF viewer that supports it. The plain PDF is unaffected.
@@ -88,8 +88,9 @@ overflows the line.
 
 Backup slides sit after `\appendix`, where `appendixnumberbeamer` restarts the
 count, and metropolis' section page carries no footline at all, so neither
-inflates the denominator: the fraction runs `1/9 … 9/9` in the English paper
-decks (8 talk slides + references) and `1/18 … 18/18` in the defense deck.
+inflates the denominator: the fraction runs `1/9 … 9/9` in `fair2026`
+(8 talk slides + references), `1/12 … 12/12` in `soict2026` (outline + 10 talk
+slides + references) and `1/18 … 18/18` in the defense deck.
 Section titles are Roman-numbered and upper-case in all decks.
 
 `fair2026_vi` departs from this on purpose: it opens with a *Nội dung trình
