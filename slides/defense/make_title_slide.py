@@ -5,6 +5,7 @@ The template (Silde_đầu_LVTS_11.03.2026.pptx) holds two copies of the cover,
 one per defense day; the 08/12/2026 one is kept. Output:
   img/title_slide.pptx  the filled slide, editable in PowerPoint
   img/title_slide.pdf   the same slide rendered by LibreOffice, used by main.tex
+  img/title_slide.png   the cover at 3840 px, slide 1 of the PPTX export
   img/vnuhcm_logo.png   the VNU-HCM logo rebuilt at 4x (see sharp_vnuhcm_logo)
 
 Usage: python3 make_title_slide.py   (needs python-pptx and soffice)
@@ -23,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "Silde_đầu_LVTS_11.03.2026.pptx"
 OUT_PPTX = HERE / "img" / "title_slide.pptx"
 OUT_PDF = HERE / "img" / "title_slide.pdf"
+OUT_PNG = HERE / "img" / "title_slide.png"
 
 KEEP_DATE = "ngày 08 tháng 12 năm 2026"
 TITLE = ["PHÁT HIỆN XÂM NHẬP (IDS) DỰA TRÊN APACHE SPARK", "CHO BẢO MẬT MẠNG IoT"]
@@ -147,7 +149,16 @@ OUT_PPTX.parent.mkdir(exist_ok=True)
 prs.save(OUT_PPTX)
 
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, str(OUT_PPTX)],
+    # By default LibreOffice re-encodes pictures as JPEG and downsamples them
+    # to 300 ppi, which blurs the logos again; keep them as they are.
+    pdf_filter = ('pdf:impress_pdf_Export:{'
+                  '"ReduceImageResolution":{"type":"boolean","value":"false"},'
+                  '"UseLosslessCompression":{"type":"boolean","value":"true"}}')
+    subprocess.run(["soffice", "--headless", "--convert-to", pdf_filter, "--outdir", tmp, str(OUT_PPTX)],
                    check=True, capture_output=True)
     shutil.copy(Path(tmp) / "title_slide.pdf", OUT_PDF)
-print(OUT_PPTX); print(OUT_PDF)
+# A 3840-px picture of the cover, for the PPTX export (pdf2pptx.py --cover):
+# the deck's own 300-dpi raster is only ~1900 px wide.
+subprocess.run(["pdftoppm", "-png", "-singlefile", "-scale-to-x", "3840", "-scale-to-y", "-1",
+                str(OUT_PDF), str(OUT_PNG.with_suffix(""))], check=True)
+print(OUT_PPTX); print(OUT_PDF); print(OUT_PNG)

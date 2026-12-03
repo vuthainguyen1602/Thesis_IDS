@@ -131,10 +131,15 @@ failing the build.
 
 ```bash
 python3 slides/pdf2pptx.py slides/fair2026_vi/main.pdf output/pdfs/FAIR2026_slides_vi.pptx --last 17 --dpi 600   # drop the backup slides
+python3 slides/defense/make_title_slide.py   # only after changing the cover
+python3 slides/pdf2pptx.py slides/defense/main.pdf output/pdfs/LuanVan_BaoVe_slides.pptx --cover slides/defense/img/title_slide.png
 ```
 
 `pdf2pptx.py` renders each PDF page as a full-bleed image (300 dpi by default; 600 keeps footnote-size text sharp on a full-HD or Retina screen) on a 16:9
 slide (needs `pdftoppm`, `pdftohtml` from poppler and `python-pptx`). If the
 deck's `main_notes.pdf` sits next to `main.pdf`, the note text of each page is
 copied into the PowerPoint speaker notes, so build with `NOTES=1` first. The
-slides are images, not editable text; edit the `.tex` and re-export.
+slides are images, not editable text; edit the `.tex` and re-export. `--cover` swaps
+slide 1 for a sharper picture: the defense deck's cover comes from the
+faculty template (`slides/defense/make_title_slide.py`), and its 3840-px render
+keeps the small logo text legible.

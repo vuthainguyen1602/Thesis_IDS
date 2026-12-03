@@ -4,7 +4,7 @@
 If a matching *_notes.pdf exists (beamer `show notes on second screen=right`),
 the right half of each page is extracted as text and stored as speaker notes.
 
-Usage: pdf2pptx.py slides/<deck>/main.pdf output/pdfs/<Name>.pptx [--dpi 200]
+Usage: pdf2pptx.py slides/<deck>/main.pdf output/pdfs/<Name>.pptx [--dpi 200] [--cover PNG]
 """
 import argparse, re, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
@@ -104,6 +104,9 @@ def main():
     ap.add_argument("pptx", type=Path)
     ap.add_argument("--dpi", type=int, default=300)
     ap.add_argument("--no-notes", action="store_true")
+    ap.add_argument("--cover", type=Path, default=None,
+                    help="picture to use for slide 1 instead of the page raster "
+                         "(a sharper render of a full-bleed cover)")
     ap.add_argument("--last", type=int, default=None,
                     help="export pages 1..LAST only (e.g. drop the beamer appendix)")
     a = ap.parse_args()
@@ -130,7 +133,8 @@ def main():
         assert len(pngs) == pages, (len(pngs), pages)
         for i, png in enumerate(pngs, start=1):
             s = prs.slides.add_slide(blank)
-            s.shapes.add_picture(str(png), 0, 0, width=prs.slide_width, height=prs.slide_height)
+            pic = a.cover if (i == 1 and a.cover) else png
+            s.shapes.add_picture(str(pic), 0, 0, width=prs.slide_width, height=prs.slide_height)
             if use_notes:
                 t = notes_text(notes_pdf, i, nw, nh)
                 if t:
