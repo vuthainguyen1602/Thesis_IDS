@@ -95,15 +95,15 @@
     \begin{column}{0.55\textwidth}
       \textbf{Vấn đề thực tiễn}
       \begin{itemize}\small
-        \item Thiết bị IoT nhiều, tài nguyên ít, bảo mật yếu.
+        \item Thiết bị IoT: tài nguyên ít, bảo mật yếu.
         \item Lưu lượng lớn $\rightarrow$ cần nền tảng \key{phân tán}.
         \item Cần phát hiện \key{ngay tại biên} để giảm độ trễ.
       \end{itemize}
-      \vspace{0.5em}
+      \vspace{0.2em}
       \textbf{Ba khoảng trống}
       \begin{enumerate}\small
-        \item RF, SHAP, PCA chưa được so sánh trên \emph{cùng một} pipeline.
-        \item Điểm số CICIDS2017 thường \bad{gần như hoàn hảo} --- dấu hiệu rò rỉ.
+        \item Random Forest (RF), SHAP, PCA chưa được so sánh trên \emph{cùng một} pipeline.
+        \item Điểm số CICIDS2017\footnotemark{} thường \bad{gần như hoàn hảo} --- dấu hiệu rò rỉ.
         \item IDS biên hầu như chỉ đo trên \bad{một thiết bị}.
       \end{enumerate}
     \end{column}
@@ -114,6 +114,9 @@
       \end{exampleblock}
     \end{column}
   \end{columns}
+  \footnotetext{\tiny Sharafaldin, Lashkari \& Ghorbani, \emph{Toward generating a
+  new intrusion detection dataset and intrusion traffic characterization},
+  ICISSP 2018.}
   \note{Nhấn mạnh: hai pha trả lời hai câu hỏi khác nhau, không phải hai phương
   án cạnh tranh. Pha A dưới quy trình loại trừ rò rỉ. Ba câu hỏi nghiên cứu cụ
   thể ở slide ngay sau.}
@@ -143,9 +146,7 @@
   \end{columns}
   \vfill
   \small
-  \textbf{Phạm vi.} CICIDS2017\footnote{\tiny Sharafaldin, Lashkari \&
-  Ghorbani, \emph{Toward generating a new intrusion detection dataset\ldots},
-  ICISSP 2018.}, phân loại nhị phân, cụm 2 Jetson Orin Nano
+  \textbf{Phạm vi.} CICIDS2017, phân loại nhị phân, cụm 2 Jetson Orin Nano
   Super. Bộ dữ liệu \emph{không} có lưu lượng IoT đặc thù --- tính ``IoT'' nằm ở
   \key{kịch bản triển khai biên}.
   \note{Đọc chậm ba RQ. Hội đồng sẽ đối chiếu với phần kết luận. RQ2 được kiểm
@@ -196,13 +197,13 @@
 
     \draw[exp] (p5.south) -- ++(0,-0.95) -|
       node[pos=0.25, above=2pt, font=\footnotesize, text=accBlue!75!black, fill=white, inner sep=2pt]
-      {xuất mô hình đã kiểm định} (e3.north);
+      {\textbf{xuất mô hình đã kiểm định}} (e3.north);
   \end{tikzpicture}}
   \\[0.3em]
   \footnotesize
-  Hai pha \emph{không cạnh tranh} nhau: pha offline trả lời ``mô hình nào, bao
-  nhiêu đặc trưng'', còn pha biên trả lời ``mô hình đó có chạy được theo thời gian
-  thực dưới ràng buộc bộ nhớ, nhiệt và băng thông hay không''.
+  Hai pha \key{không cạnh tranh} nhau: \key{pha offline} trả lời ``\textbf{mô hình nào, bao
+  nhiêu đặc trưng}'', còn \key{pha biên} trả lời ``\textbf{mô hình đó có chạy được theo thời gian
+  thực}'' dưới ràng buộc bộ nhớ, nhiệt và băng thông hay không.
   \note{Đây là slide bản lề của toàn bộ bài trình bày. Chỉ vào mũi tên xanh:
   mô hình được triển khai chính là mô hình đã qua kiểm định offline.}
 \end{frame}
@@ -226,7 +227,8 @@
       \begin{itemize}\small
         \item Baseline 77 đặc trưng $\cdot$ RF Top-$K$ $\cdot$ SHAP Top-$K$
               $\cdot$ PCA $k$=40.
-        \item 8 thuật toán $+$ \key{Soft Voting}, \key{Hybrid Bagging}.
+        \item 8 thuật toán: DT, LR, SVM, NB, RF, GBT, XGBoost, MLP.
+        \item Tổ hợp: \key{Soft Voting}, \key{Hybrid Bagging}.
       \end{itemize}
       \vspace{0.4em}
       \small \textbf{Chống thiên lệch}: cấu hình cố định trước, tập kiểm tra
@@ -240,8 +242,9 @@
   tất định lại quan trọng: kết quả không phụ thuộc cách Spark phân vùng dữ liệu.
   Xếp hạng RF/SHAP chỉ dùng tập huấn luyện. Chọn mô hình trên tập kiểm định tách
   từ tập huấn luyện. PCA dùng k=40 vì là phép trích xuất --- quyển luận văn có lý do
-  đầy đủ, kèm lý do loại LightGBM. Tám thuật toán: DT, LR, SVM, NB, RF, GBT,
-  XGBoost, MLP.}
+  đầy đủ, kèm lý do loại LightGBM. Tám thuật toán: DT (Decision Tree), LR (Logistic
+  Regression), SVM (Linear SVM), NB (Naive Bayes), RF (Random Forest), GBT
+  (Gradient-Boosted Trees), XGBoost, MLP (Multilayer Perceptron).}
 \end{frame}
 
 
