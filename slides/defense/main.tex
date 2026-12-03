@@ -253,7 +253,7 @@
     \node[mtr] (out) at (0,-6.0)   {Chỉ số hiệu năng $\rightarrow$ InfluxDB $\rightarrow$ Grafana
         \quad$|$\quad Cảnh báo: Email (Mailtrap) / Slack};
     \draw[arr] (pc.south -| j1) -- node[lbl]{topic luồng mạng} (j1.north);
-    \draw[arr] (j1.east) -- node[lbl]{topic luồng khả nghi\\ (chỉ 4,2\% lưu lượng)} (j2.west);
+    \draw[arr] (j1.east) -- node[lbl]{topic luồng khả nghi\\ ($\approx$11\% lưu lượng)} (j2.west);
     \draw[arr] (j2.north) -- node[lbl]{kết quả\\ $\rightarrow$ PostgreSQL} (pc.south -| j2);
     \draw[dsh] (j1.south) -- (out.north -| j1);
     \draw[dsh] (j2.south) -- (out.north -| j2);
