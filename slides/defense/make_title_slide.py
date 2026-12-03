@@ -5,12 +5,15 @@ The template (Silde_đầu_LVTS_11.03.2026.pptx) holds two copies of the cover,
 one per defense day; the 08/12/2026 one is kept. Output:
   img/title_slide.pptx  the filled slide, editable in PowerPoint
   img/title_slide.pdf   the same slide rendered by LibreOffice, used by main.tex
+  img/vnuhcm_logo.png   the VNU-HCM logo rebuilt at 4x (see sharp_vnuhcm_logo)
 
 Usage: python3 make_title_slide.py   (needs python-pptx and soffice)
 """
-import copy, shutil, subprocess, tempfile
+import copy, io, shutil, subprocess, tempfile
 from pathlib import Path
 
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
@@ -27,6 +30,49 @@ SUPERVISORS = ["TS. Nguyễn Văn Dũ", "TS. Đỗ Trí Nhựt"]
 LABEL_BOX_W = Emu(1_750_000)  # holds "GVHD:" at 29 pt with room to spare
 STUDENT = ["220201014 - Bùi Văn Dũng"]
 NAVY = RGBColor(49, 52, 147)
+VNU_SYMBOL = HERE.parent / "soict2026_poster" / "img" / "logo_vnuhcm.png"
+OUT_LOGO = HERE / "img" / "vnuhcm_logo.png"
+
+
+def sharp_vnuhcm_logo(old_png: bytes) -> bytes:
+    """Redraw the template's VNU-HCM logo at 4x its 807x256 pixels.
+
+    In the template the wordmark is a small bitmap, so the accents of
+    "TP. HỒ CHÍ MINH" blur together on the slide. The symbol comes from the
+    high-resolution poster logo; the three text lines are set in Avenir Next
+    Bold at the template's positions and colour (measured from the bitmap).
+    """
+    w0, h0 = Image.open(io.BytesIO(old_png)).size
+    K = 4
+    canvas = Image.new("RGBA", (w0 * K, h0 * K), (0, 0, 0, 0))
+
+    sym = Image.open(VNU_SYMBOL).convert("RGB")
+    a = np.asarray(sym).astype(float)
+    # White background -> transparent, with a soft edge instead of a halo.
+    alpha = np.clip((255 - a.min(axis=2)) / 40, 0, 1)
+    rgb = np.clip((a - 255 * (1 - alpha[..., None])) / np.maximum(alpha[..., None], 1e-3), 0, 255)
+    sym = Image.fromarray(np.dstack([rgb, alpha * 255]).astype("uint8"), "RGBA")
+    sym = sym.crop(sym.getbbox()).resize(((403 - 3) * K, (250 - 3) * K), Image.LANCZOS)
+    canvas.alpha_composite(sym, (3 * K, 3 * K))
+
+    def bold(size):
+        for i in range(16):
+            f = ImageFont.truetype("/System/Library/Fonts/Avenir Next.ttc", size, index=i)
+            if f.getname()[1] == "Bold":
+                return f
+        raise RuntimeError("Avenir Next Bold not found")
+
+    draw, ink = ImageDraw.Draw(canvas), (39, 49, 107, 255)
+    x0, x1 = 435 * K, 804 * K           # text column in the template bitmap
+    big = bold(int(40 * K / 0.708))     # cap height 40 px; Avenir caps are 0.708 em
+    small = bold(int(32 * K / 0.708))
+    while draw.textlength("TP. HỒ CHÍ MINH", font=small) > x1 - x0:
+        small = bold(small.size - 2)
+    draw.text((x0, 70 * K), "ĐẠI HỌC", font=big, fill=ink, anchor="ls")
+    draw.text((x0, 145 * K), "QUỐC GIA", font=big, fill=ink, anchor="ls")
+    draw.text((x0, 206 * K), "TP. HỒ CHÍ MINH", font=small, fill=ink, anchor="ls")
+    canvas.save(OUT_LOGO)
+    return OUT_LOGO.read_bytes()
 
 
 def box(slide, text):
@@ -88,6 +134,14 @@ set_lines(names.text_frame, SUPERVISORS)
 for p in names.text_frame.paragraphs:
     p.alignment = PP_ALIGN.LEFT
 set_lines(box(slide, "MSHV"), STUDENT)
+
+# The VNU-HCM logo is the 807x256 picture (the faculty/UIT logo is larger).
+for rel in slide.part.rels.values():
+    if "image" in rel.reltype and rel.target_part.blob and Image.open(io.BytesIO(rel.target_part.blob)).size == (807, 256):
+        rel.target_part._blob = sharp_vnuhcm_logo(rel.target_part.blob)
+        break
+else:
+    raise RuntimeError("VNU-HCM logo not found in the template")
 
 OUT_PPTX.parent.mkdir(exist_ok=True)
 prs.save(OUT_PPTX)
