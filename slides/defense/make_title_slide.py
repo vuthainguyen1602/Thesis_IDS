@@ -13,7 +13,8 @@ from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.util import Pt
+from pptx.enum.text import PP_ALIGN
+from pptx.util import Emu, Pt
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "Silde_đầu_LVTS_11.03.2026.pptx"
@@ -68,7 +69,16 @@ for p in tf.paragraphs[1:]:
     p.runs[0].font.size = Pt(34)
     p.runs[0].font.color.rgb = NAVY
 
-set_lines(box(slide, "GVHD"), SUPERVISORS)
+tf = box(slide, "GVHD")
+set_lines(tf, SUPERVISORS)
+# Stack the two names: left-aligned, with a hanging indent the width of
+# "GVHD: " so the second "TS." starts under the first.
+LABEL_W = Emu(int(Pt(29) * 3.38))  # "GVHD: " in 29 pt bold, as LibreOffice renders it
+for i, p in enumerate(tf.paragraphs):
+    p.alignment = PP_ALIGN.LEFT
+    pPr = p._p.get_or_add_pPr()
+    pPr.set("marL", str(LABEL_W))
+    pPr.set("indent", str(-LABEL_W if i == 0 else 0))
 set_lines(box(slide, "MSHV"), STUDENT)
 
 OUT_PPTX.parent.mkdir(exist_ok=True)
