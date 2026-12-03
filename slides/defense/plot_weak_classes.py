@@ -26,8 +26,8 @@ CLASSES = [
     ("Infiltration", "Infiltration"),
     ("Web Attack - Sql Injection", "Web – SQLi"),
 ]
-# Okabe-Ito accents used across the decks; validated as a 3-slot palette.
-GREEN, BLUE, RED = "#009E73", "#0072B2", "#C1121F"
+# Green from Okabe-Ito; navy and red match the faculty cover (title_slide.pdf).
+GREEN, BLUE, RED = "#009E73", "#313493", "#B22222"  # blue, red: cover template
 INK, MUTED = "#23373B", "#6B7B80"
 
 cm = pd.read_csv(SRC, index_col=0)

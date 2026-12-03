@@ -17,6 +17,15 @@
 \input{../common/preamble.tex}
 \centeredtitles
 
+% Colours of the faculty cover (img/title_slide.pdf): navy title text, red
+% programme line, light-blue background. They replace the shared preamble's
+% Okabe-Ito blue and red for this deck only; green stays for "good".
+\definecolor{accBlue}{HTML}{313493}
+\definecolor{accRed}{HTML}{B22222}
+\definecolor{coverBg}{HTML}{D9EDF1}
+\setbeamercolor{block title}{bg=coverBg, fg=accBlue}
+\setbeamercolor{block body}{bg=coverBg!45}
+
 \graphicspath{%
   {../common/img/}%
   {../../results/ml_07_cross_method_comparison/}%
