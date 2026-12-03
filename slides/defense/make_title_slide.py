@@ -23,7 +23,8 @@ OUT_PDF = HERE / "img" / "title_slide.pdf"
 
 KEEP_DATE = "ngày 08 tháng 12 năm 2026"
 TITLE = ["PHÁT HIỆN XÂM NHẬP (IDS) DỰA TRÊN APACHE SPARK", "CHO BẢO MẬT MẠNG IoT"]
-SUPERVISORS = ["GVHD: TS. Nguyễn Văn Dũ", "TS. Đỗ Trí Nhựt"]
+SUPERVISORS = ["TS. Nguyễn Văn Dũ", "TS. Đỗ Trí Nhựt"]
+LABEL_BOX_W = Emu(1_750_000)  # holds "GVHD:" at 29 pt with room to spare
 STUDENT = ["220201014 - Bùi Văn Dũng"]
 NAVY = RGBColor(49, 52, 147)
 
@@ -69,16 +70,23 @@ for p in tf.paragraphs[1:]:
     p.runs[0].font.size = Pt(34)
     p.runs[0].font.color.rgb = NAVY
 
-tf = box(slide, "GVHD")
-set_lines(tf, SUPERVISORS)
-# Stack the two names: left-aligned, with a hanging indent the width of
-# "GVHD: " so the second "TS." starts under the first.
-LABEL_W = Emu(int(Pt(29) * 3.38))  # "GVHD: " in 29 pt bold, as LibreOffice renders it
-for i, p in enumerate(tf.paragraphs):
+# "GVHD:" goes in a box of its own, right-aligned; the names go in the
+# template's box, left-aligned, so both "TS." start at the box edge whatever
+# font PowerPoint or LibreOffice substitutes.
+names = next(sh for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.startswith("GVHD"))
+label_el = copy.deepcopy(names._element)
+names._element.addprevious(label_el)
+label = next(sh for sh in slide.shapes if sh._element is label_el)
+label.width = LABEL_BOX_W
+set_lines(label.text_frame, ["GVHD:"])
+label.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+label.name = "GVHD label"
+
+GAP = Pt(10)  # the template boxes have no side insets: a word space after "GVHD:"
+names.left, names.width = names.left + LABEL_BOX_W + GAP, names.width - LABEL_BOX_W - GAP
+set_lines(names.text_frame, SUPERVISORS)
+for p in names.text_frame.paragraphs:
     p.alignment = PP_ALIGN.LEFT
-    pPr = p._p.get_or_add_pPr()
-    pPr.set("marL", str(LABEL_W))
-    pPr.set("indent", str(-LABEL_W if i == 0 else 0))
 set_lines(box(slide, "MSHV"), STUDENT)
 
 OUT_PPTX.parent.mkdir(exist_ok=True)
