@@ -131,6 +131,7 @@ failing the build.
 
 ```bash
 python3 slides/pdf2pptx.py slides/fair2026_vi/main.pdf output/pdfs/FAIR2026_slides_vi.pptx --last 17 --dpi 600   # drop the backup slides
+python3 slides/pdf2pptx.py slides/soict2026/main.pdf output/pdfs/SOICT2026_slides.pptx --last 16 --dpi 600   # drop the backup slides
 python3 slides/defense/make_title_slide.py   # only after changing the cover
 python3 slides/pdf2pptx.py slides/defense/main.pdf output/pdfs/LuanVan_BaoVe_slides.pptx --cover slides/defense/img/title_slide.png
 ```
