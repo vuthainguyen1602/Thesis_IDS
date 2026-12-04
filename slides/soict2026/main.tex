@@ -169,20 +169,27 @@
 % ---------------------------------------------------------------- 0:40
 \begin{frame}{Deployment modes and what we measure}
   \begin{columns}[T]
-    \begin{column}{0.58\textwidth}
-      \begin{description}\footnotesize
-        \item[Single node] full pipeline on one board, gate off or on.
-        \item[A: Pipeline split] gate on \#1, classifier on \#2 (our design).
-        \item[A1: Split, one board] gate and classifier as two processes on \#2.
-        \item[B: Horizontal] both boards run the full role (gate off).
-        \item[C: Spark cluster] host as master, both boards as workers.
-      \end{description}
-      \vspace{0.3em}
-      \footnotesize \key{Every flow is followed from send to verdict}, queueing
-      included. \key{Sustained capacity}: the highest rate at which every flow
-      gets its verdict within 10\,s of the load.
+    \begin{column}{0.55\textwidth}
+      \centering\footnotesize
+      \fitwidth{%
+      \begin{tabular}{lll}
+        \toprule
+        Mode & Board \#1 & Board \#2 \\
+        \midrule
+        Single node        & everything  & --- \\
+        \textbf{A: Split (ours)} & \key{gate}  & \key{classifier} \\
+        A1: Split, one board & ---           & gate $+$ classifier \\
+        B: Horizontal      & everything  & everything \\
+        C: Spark cluster   & Spark worker    & Spark worker \\
+        \bottomrule
+      \end{tabular}
+      }\par
+      \vspace{0.6em}
+      \raggedright
+      \key{We follow every flow} from send to result, waiting time included.\\[0.3em]
+      \key{Sustained rate}: every flow gets its result within 10\,s.
     \end{column}
-    \begin{column}{0.40\textwidth}
+    \begin{column}{0.42\textwidth}
       \begin{block}{Setup}
         \footnotesize
         2$\times$ Jetson Orin Nano Super\\ (6-core A78AE, 8\,GB, $\approx$67\,TOPS)\\[0.15em]
@@ -194,7 +201,8 @@
       \end{block}
     \end{column}
   \end{columns}
-  \note{\say We compare five modes. Single node: the whole pipeline on one board, with or without the gate. Mode A is our design: gate on board one, classifier on board two. Mode A1 \pron{A-one} is the key control: the same two processes, but both on one board. Mode B runs the full pipeline on both boards side by side. Mode C uses a Spark standalone cluster. We follow every flow from send to verdict, so queueing time is included. A rate counts as sustained only if every flow gets its verdict within ten seconds. We replay ten thousand flows from the CICIDS2017 \pron{C-I-C I-D-S twenty seventeen} test split, and ten thousand from CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen}. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.}
+  \note{\say We compare five ways to place the pipeline on two boards. Look at the table: what runs on board one, and what runs on board two. Single node: everything on one board. Mode A is our design: the gate on board one, the classifier on board two. Mode A1 \pron{A-one} is the key control: the same two programs, but both on one board. Mode B, horizontal \pron{hor-ih-ZON-tal}: two full copies, one on each board. Mode C: a Spark cluster, both boards as workers. How we measure: we follow every flow from the moment we send it to the moment it gets a result, so waiting time counts. A rate is sustained \pron{suh-STAINED} only if every flow gets its result within ten seconds. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.
+\ifasked Single node runs with the gate off or on. Mode B runs with the gate off. In mode C the host PC is the Spark master. We replay ten thousand flows from the CICIDS2017 \pron{C-I-C I-D-S twenty seventeen} test split, and ten thousand from CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen}, at 1 to 40 flows per second, two runs per rate.}
 \end{frame}
 
 % ---------------------------------------------------------------- 1:20
