@@ -157,8 +157,8 @@
   \end{tikzpicture}}
   \\[0.15em]
   \footnotesize The gate uses all 77 features. Its threshold is set
-  \emph{before testing}, on normal traffic only. Flows are sent in groups of
-  20, or every 1\,s.
+  \emph{before testing}, on normal traffic only. Each board checks flows in
+  groups of 20, or after a flow has waited 1\,s.
   \\[0.2em]
   {\tiny\textcolor{gray!55!black}{CICIDS2017: Sharafaldin et al., ICISSP 2018
   $\cdot$ Kafka: Kreps et al., NetDB 2011 $\cdot$ Spark: Zaharia et al.,
@@ -291,7 +291,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
 \end{frame}
 
 % ---------------------------------------------------------------- 0:35
-\begin{frame}{Result 3: speed costs missed attacks}
+\begin{frame}{Result 3: the gate makes it fast, but some attacks slip through}
   \small Mode 5, all 10{,}000 flows replayed once. Where do the 1{,}518 attacks go?\par
   \vspace{0.2em}
   \centering
@@ -399,7 +399,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
       \begin{itemize}\small
         \item An edge IDS anyone can rerun: Kafka $+$ PySpark on Jetson Orin Nano Super.
         \item Two programs: \good{2.5 $\rightarrow$ 17.8 flows/s} on one
-              board (0.32\,J), \good{22.4} on two (0.60\,J). 95\% of
+              board (0.32\,J), \good{22.4} on two (0.60\,J), with 95\% of
               results within about 7\,s.
         \item Final results: \good{precision 100\%}, \bad{recall 69.5\%}, F1 0.82.
               Every miss comes from the gate.
