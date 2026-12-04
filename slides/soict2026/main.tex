@@ -148,7 +148,7 @@
     \node[mtr] (out) at (0,-6.0)   {Performance metrics $\rightarrow$ InfluxDB $\rightarrow$ Grafana \quad$|$\quad
         Alerts: Email (Mailtrap) / Slack};
     \draw[arr] (pc.south -| j1) -- node[lbl]{network-flow topic} (j1.north);
-    \draw[arr] (j1.east) -- node[lbl]{suspicious-flow topic\\ ($\approx$11\% of flows)} (j2.west);
+    \draw[arr] (j1.east) -- node[lbl]{suspicious-flow topic\\ (about 11\% of flows)} (j2.west);
     \draw[arr] (j2.north) -- node[lbl]{results\\ $\rightarrow$ PostgreSQL} (pc.south -| j2);
     \draw[dsh] (j1.south) -- (out.north -| j1);
     \draw[dsh] (j2.south) -- (out.north -| j2);
@@ -183,7 +183,7 @@
   \vspace{0.2em}
   {\raggedright\scriptsize
   \textbf{[\,\dots\,] = one program.} \key{Two programs run at once}: the gate keeps reading while the classifier works.\\
-  \key{Gate}: a small autoencoder that passes on only unusual flows ($\approx$11\%).
+  \key{Gate}: a small autoencoder that passes on only unusual flows (about 11\%).
   \key{Classifier}: the Random Forest (Spark) that labels them attack or benign.\par}
   \vspace{0.3em}
   \begin{columns}[T]
@@ -195,7 +195,7 @@
     \end{column}
     \begin{column}{0.44\textwidth}
       \raggedright\scriptsize
-      \textbf{Setup}: 2$\times$ Jetson Orin Nano Super (8\,GB), PySpark 3.4.1,
+      \textbf{Setup}: two Jetson Orin Nano Super (8\,GB), PySpark 3.4.1,
       Kafka 3.5, Wi-Fi. Replay 10{,}000 test flows (15\% attacks) $+$ 10{,}000
       CSE-CIC-IDS2018 flows, 1 to 40 flows/s, 2 runs each.
     \end{column}
@@ -209,7 +209,7 @@
 \section{III.\ RESULTS AND CONCLUSION}
 % =====================================================================
 
-\begin{frame}{Result 1: two programs handle 7 to 9$\times$ more flows}
+\begin{frame}{Result 1: two programs handle 7 to 9 times more flows}
   \centering\footnotesize
   \renewcommand{\arraystretch}{0.95}%
   \fitwidth{%
@@ -220,7 +220,7 @@
     1.\ One board          & \bad{1 program}, 1 board        & 2.5                   & 11.3 & 3.04 \\
     1.\ One board $+$ gate & \bad{1 program}, gate inside    & 2.0$^{*}$             & 7.8  & 3.04 \\
     2.\ Two copies         & 2 full copies, 2 boards         & 3.3                   & 8.2  & 3.20 \\
-    3.\ Spark cluster      & 1 Spark job over 2 boards       & $\geq$8.7$^{\dagger}$ & 5.2  & 1.15 \\
+    3.\ Spark cluster      & 1 Spark job over 2 boards       & at least 8.7$^{\dagger}$ & 5.2  & 1.15 \\
     4.\ Split, one board   & \good{2 programs}, 1 board      & \num{17.8}            & 5.3  & \num{0.32} \\
     \textbf{5.\ Split, two boards} & \good{2 programs}, 2 boards & \num{22.4}   & \num{7.1} & \num{0.60} \\
     \bottomrule
@@ -241,11 +241,11 @@
     \end{column}
     \begin{column}{0.32\textwidth}
       \raggedright\footnotesize
-      \good{Gate as its own program} (4), same board: \textbf{7$\times$} (2.5 $\rightarrow$ 17.8).
+      \good{Gate as its own program} (4): \textbf{7 times} (2.5 $\rightarrow$ 17.8).
     \end{column}
     \begin{column}{0.32\textwidth}
       \raggedright\footnotesize
-      \key{Second board} (5): only $+$25\% (17.8 $\rightarrow$ 22.4), energy $\times$2.
+      \key{Second board} (5): only $+$25\% (17.8 $\rightarrow$ 22.4), energy doubles.
     \end{column}
   \end{columns}
   \takeaway{The gain comes from \textbf{splitting into two programs}, not from the second board.}
@@ -328,7 +328,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
         Test flows from     & 2017 (same) & 2018 (new) \\
         \midrule
         Gate passes on      & 11\%   & \bad{30\%} \\
-        Speed (flows/s)     & 22.4   & \bad{$\approx$8} \\
+        Speed (flows/s)     & 22.4   & \bad{about 8} \\
         Attacks found       & 69.5\% & \bad{0.8\%} \\
         Classifier alone finds & 99.8\% & \bad{1.8\%} \\
         \bottomrule
@@ -340,7 +340,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
     \begin{column}{0.47\textwidth}
       \raggedright\small
       \textbf{Problem 1: slower.} The new normal traffic looks unusual to the
-      gate, so it passes on 3$\times$ more flows.\\[0.3em]
+      gate, so it passes on 3 times more flows.\\[0.3em]
       \textbf{Problem 2: misses attacks.} Even the classifier alone misses
       almost all 2018 attacks.\\[0.3em]
       \good{\textbf{Fix (offline):}} add just 1\% labelled flows from the
@@ -371,11 +371,10 @@ How to read the energy column: a board burns about five to six watts, busy or id
     \bottomrule
   \end{tabular}
   }
-  \\[0.2em]{\scriptsize Groups of 10 flows, as on the board, with identical predictions on every
-  flow. Extra mJ: only the power added on top of the idle board. A Spark call costs
-  $\approx$7\,s at any batch up to 1{,}000, so at batch 10{,}000 the gap is
-  $\approx$27$\times$.}
-  \takeaway{ONNX Runtime serves the same forest \num{$\approx$7{,}200$\times$}
+  \\[0.2em]{\scriptsize Groups of 10 flows, same predictions. Extra mJ: power added on top of the
+  idle board. A Spark call takes about 7\,s for up to 1{,}000 flows. With 10{,}000 the gap is
+  about 27 times.}
+  \takeaway{ONNX Runtime serves the same forest \num{about 7{,}200 times}
   faster. Next step: \key{train with Spark, run with
   ONNX/TensorRT}.}
   \note{\say Last result. We run Spark on the board because we train with Spark. What does that cost? We took the same model and ran it on the same board, in groups of 10 \pron{ten} flows, as on the board. All three engines give identical predictions. PySpark: 1.4 \pron{one point four} flows per second. NumPy: about 55 \pron{fifty-five}. ONNX Runtime: over ten thousand. That is about 7,200 \pron{seven thousand two hundred} times faster. The reason: one Spark call costs about seven seconds, at any batch size up to one thousand. So our next step is to train with Spark and run the model with ONNX or TensorRT.
@@ -390,11 +389,11 @@ How to read the energy column: a board burns about five to six watts, busy or id
       \begin{itemize}\small
         \item An edge IDS anyone can rerun: Kafka $+$ PySpark on Jetson Orin Nano Super.
         \item Two programs: \good{2.5 $\rightarrow$ 17.8 flows/s} on one
-              board (0.32\,J), \good{22.4} on two (0.60\,J); 95\% of
-              results within $\approx$7\,s.
+              board (0.32\,J), \good{22.4} on two (0.60\,J). 95\% of
+              results within about 7\,s.
         \item Final results: \good{precision 100\%}, \bad{recall 69.5\%}, F1 0.82.
               Every miss comes from the gate.
-        \item ONNX serves the same forest $\approx$7{,}200$\times$ faster.
+        \item ONNX serves the same forest about 7{,}200 times faster.
       \end{itemize}
     \end{column}
     \begin{column}{0.44\textwidth}
@@ -403,7 +402,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
         \item Two-node lab cluster over Wi-Fi, replayed traffic.
         \item Does not carry over to CSE-CIC-IDS2018 without retraining.
         \item Kafka and the database stay on a host PC.
-        \item GPU unused (CPU only); not tested against attackers who hide.
+        \item GPU unused (CPU only). Not tested against attackers who hide.
       \end{itemize}
       \textbf{Next}
       \begin{itemize}\footnotesize
