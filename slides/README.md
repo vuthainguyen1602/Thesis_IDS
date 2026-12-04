@@ -8,7 +8,7 @@ Numbers must match the manuscripts in every deck.
 
 | Deck | Language | Length | Output PDF |
 |---|---|---|---|
-| `soict2026/` | English | ~9:00 of a 15-min slot (outline + 10 talk slides + 3 section pages + references + 7 backup = 24 pages) | `output/pdfs/SOICT2026_slides.pdf` |
+| `soict2026/` | English | ~9:00 of a 15-min slot (title + outline + 10 talk slides + 3 section pages + references = 16 pages; 7 backup slides in `backup.tex`, left out) | `output/pdfs/SOICT2026_slides.pdf` |
 | `soict2026_vi/` | Vietnamese | ~12:30, detailed (14 talk slides + 3 section pages + references + 6 backup = 26 pages) | `output/pdfs/SOICT2026_slides_vi.pdf` |
 | `fair2026/` | English | 7 min (8 talk slides + 3 section pages + references + 5 backup = 19 pages) | `output/pdfs/FAIR2026_slides.pdf` |
 | `fair2026_vi/` | Vietnamese | ~10 min, detailed (outline + 11 talk slides + 3 section pages + references + 10 backup = 28 pages) | `output/pdfs/FAIR2026_slides_vi.pdf` |
@@ -131,7 +131,7 @@ failing the build.
 
 ```bash
 python3 slides/pdf2pptx.py slides/fair2026_vi/main.pdf output/pdfs/FAIR2026_slides_vi.pptx --last 17 --dpi 600   # drop the backup slides
-python3 slides/pdf2pptx.py slides/soict2026/main.pdf output/pdfs/SOICT2026_slides.pptx --last 16 --dpi 600   # drop the backup slides
+python3 slides/pdf2pptx.py slides/soict2026/main.pdf output/pdfs/SOICT2026_slides.pptx --dpi 600   # backups already left out of main.pdf
 python3 slides/defense/make_title_slide.py   # only after changing the cover
 python3 slides/pdf2pptx.py slides/defense/main.pdf output/pdfs/LuanVan_BaoVe_slides.pptx --cover slides/defense/img/title_slide.png
 ```
