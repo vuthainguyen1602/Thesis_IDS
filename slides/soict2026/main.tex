@@ -263,7 +263,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
   \normalsize
   \vspace{0.4em}
   \begin{columns}[T]
-    \begin{column}{0.58\textwidth}
+    \begin{column}{0.72\textwidth}
       \begin{tikzpicture}[co/.style={circle, fill=black!80, text=white, font=\scriptsize\bfseries, inner sep=1.2pt}]
         \node[anchor=south west, inner sep=0] (img) at (0,0)
           {\includegraphics[width=\linewidth]{grafana_peak_load.png}};
@@ -276,12 +276,12 @@ How to read the energy column: a board burns about five to six watts, busy or id
         \end{scope}
       \end{tikzpicture}
     \end{column}
-    \begin{column}{0.40\textwidth}
-      \raggedright\footnotesize
-      \cn{1}Flows per second: board \#1 sees \emph{every} flow, board \#2 only the few passed on.\\[0.35em]
-      \cn{2}Attacks found, over time.\\[0.35em]
-      \cn{3}Time per check: board \#2 is much slower.\\[0.35em]
-      \cn{4}CPU: board \#1 \good{1.3\%}, board \#2 \bad{94.5\%}.\\[0.35em]
+    \begin{column}{0.27\textwidth}
+      \raggedright\scriptsize
+      \cn{1}Flows per second: board \#1 sees \emph{every} flow, board \#2 only the few passed on.\\[0.3em]
+      \cn{2}Attacks found, over time.\\[0.3em]
+      \cn{3}Time per check: board \#2 is much slower.\\[0.3em]
+      \cn{4}CPU: board \#1 \good{1.3\%}, board \#2 \bad{94.5\%}.\\[0.3em]
       \cn{5}Memory: board \#2 uses more.
     \end{column}
   \end{columns}
