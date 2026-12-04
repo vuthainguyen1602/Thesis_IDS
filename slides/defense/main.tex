@@ -542,7 +542,7 @@
   \begin{tabular}{lccccc}
     \toprule
     Chế độ & Số bo & Duy trì được & Độ trễ p50 / p95 & Bỏ qua ở cổng lọc & Năng lượng \\
-           &       & (luồng/giây) & (giây)           & (\%)          & (J/dự đoán) \\
+           &       & (luồng/giây) & (giây)           & (\%)          & (J = W $\div$ luồng/giây) \\
     \midrule
     Một nút, không cổng lọc       & 1 & 2,5  & 5,9 / 11,3 & --   & 3,04 \\
     Một nút + cổng lọc            & 1 & 2,0$^{*}$ & 3,8 / 7,8  & 89,0 & 3,04 \\
@@ -569,7 +569,7 @@
   trong cửa sổ tải: số cũ 62,5 luồng/giây và 95,8\% bỏ qua thực chất là
   $1 - 2{,}6/62{,}5$, tức thông lượng bộ phân loại chia tổng số luồng. Lần đo
   mới theo dõi từng luồng đã gửi đến khi có kết quả. Không có cổng lọc, recall
-  thực đo 100\% (242 luồng tấn công, gộp mọi lượt chạy). Phát lại trọn 10.000 luồng (19/10): 1.055/1.518 luồng tấn công, 463 luồng sót đều do cổng lọc bỏ qua, không báo nhầm luồng benign nào. Phát lại CSE-CIC-IDS2018 qua cùng pipeline: cổng lọc chuyển tiếp 30\% thay vì 11\%, thông lượng còn khoảng 8 luồng/giây, recall 0,8\% (Bảng 4.22): mạng mới cần hiệu chỉnh cổng lọc và huấn luyện lại. Một nút + cổng lọc: quy tắc 10 giây xếp nó ở mức 2,0 chỉ vì một lần lặp mất 10,6 giây. Ở tốc độ gửi 3 luồng/giây, nó cho 2,4--2,5 như một nút. Cụm Spark: ở mức 20, một lần lặp theo kịp (17,1), lần kia thì không, nên luận văn ghi cận dưới 8,7 (mức 10 đạt cả hai lần). Năng lượng là công suất toàn bo chia tốc
+  thực đo 100\% (242 luồng tấn công, gộp mọi lượt chạy). Phát lại trọn 10.000 luồng (19/10): 1.055/1.518 luồng tấn công, 463 luồng sót đều do cổng lọc bỏ qua, không báo nhầm luồng benign nào. Phát lại CSE-CIC-IDS2018 qua cùng pipeline: cổng lọc chuyển tiếp 30\% thay vì 11\%, thông lượng còn khoảng 8 luồng/giây, recall 0,8\% (Bảng 4.22): mạng mới cần hiệu chỉnh cổng lọc và huấn luyện lại. Một nút + cổng lọc: quy tắc 10 giây xếp nó ở mức 2,0 chỉ vì một lần lặp mất 10,6 giây. Ở tốc độ gửi 3 luồng/giây, nó cho 2,4--2,5 như một nút. Cụm Spark: ở mức 20, một lần lặp theo kịp (17,1), lần kia thì không, nên luận văn ghi cận dưới 8,7 (mức 10 đạt cả hai lần). NĂNG LƯỢNG, nói gọn: mỗi bo Jetson luôn ăn khoảng 5--6 W, dù rảnh hay bận. Lấy số watt đó chia cho số luồng xử lý mỗi giây là ra số jun cho một luồng. Ví dụ chế độ A: hai bo khoảng 11 W, xử lý 18,4 luồng/giây, nên khoảng 0,6 J mỗi luồng. Một nút chỉ được 2 luồng/giây nên mỗi luồng tốn khoảng 3 J. Câu cần nhớ: \emph{càng xử lý nhanh, mỗi luồng càng rẻ điện}. Số watt đọc từ tegrastats, công cụ có sẵn trên Jetson, đo 30 giây lúc rảnh rồi đo trong lúc chạy tải. Bảng này lấy điện của cả bo, tức công suất toàn bo chia tốc
   độ dự đoán. A1 đo bổ sung ngày 12/10, cùng bo, cùng mô hình, cùng tệp phát lại:
   bo thứ hai chỉ thêm khoảng một phần tư thông lượng, còn năng lượng mỗi dự đoán
   tăng gần gấp đôi.}
@@ -579,13 +579,13 @@
 \begin{frame}{KQ7 --- Cái giá của việc đồng nhất một stack}
   Phục vụ suy luận bằng Spark để \emph{đồng nhất với pha huấn luyện phân tán}.
   \emph{Cùng một} rừng 200 cây, cùng 30 đặc trưng, cùng bo mạch, lô 10 luồng ---
-  ba engine cho dự đoán \key{trùng nhau 100\%}:
+  ba engine cho dự đoán \key{trùng nhau 100\%}:\par
   \vspace{0.6em}
   \centering\small
   \fitwidth{%
   \begin{tabular}{lccc}
     \toprule
-    Engine suy luận & Thông lượng (luồng/giây) & p95 một lô (ms) & Năng lượng (mJ/luồng) \\
+    Engine suy luận & Thông lượng (luồng/giây) & p95 một lô (ms) & Điện tăng thêm (mJ/luồng) \\
     \midrule
     PySpark (đang triển khai) & 1,4    & 7515 & 1506 \\
     NumPy                     & 54,8   & 194  & 11,3 \\
@@ -604,7 +604,9 @@
   bất kể lô lớn hay nhỏ: đo lại với lô 10 đến 10.000 (11/10), thời gian một lô
   chỉ đi từ 7,1 lên 9,5 giây. Con số 7.200 lần gắn với lô 10, đúng cấu hình
   đang chạy. Nếu hội đồng hỏi sao không tăng lô: ở 20 luồng/giây phải chờ hơn
-  8 phút mới gom đủ 10.000 luồng.}
+  8 phút mới gom đủ 10.000 luồng. Nếu hỏi về năng lượng: bảng này trừ đi
+  phần điện lúc bo rảnh, chỉ giữ phần tăng thêm khi chạy, nên khác cách tính ở
+  KQ6 (KQ6 lấy điện cả bo).}
 \end{frame}
 
 \begin{frame}{Demo --- Hệ thống chạy thật trên cụm hai Jetson}
