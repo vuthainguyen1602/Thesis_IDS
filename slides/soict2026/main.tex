@@ -190,11 +190,11 @@
         10{,}000 test-split flows, 15\% attacks\\
         $+$ 10{,}000 CSE-CIC-IDS2018 flows\\[0.15em]
         Rate sweep 1--40 flows/s, 2 runs each\\[0.15em]
-        Energy via \texttt{tegrastats}
+        Power: the board's own meter (\texttt{tegrastats})
       \end{block}
     \end{column}
   \end{columns}
-  \note{\say We compare five modes. Single node: the whole pipeline on one board, with or without the gate. Mode A is our design: gate on board one, classifier on board two. Mode A1 \pron{A-one} is the key control: the same two processes, but both on one board. Mode B runs the full pipeline on both boards side by side. Mode C uses a Spark standalone cluster. We follow every flow from send to verdict, so queueing time is included. A rate counts as sustained only if every flow gets its verdict within ten seconds. We replay ten thousand flows from the CICIDS2017 \pron{C-I-C I-D-S twenty seventeen} test split, and ten thousand from CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen}. Energy comes from tegrastats.}
+  \note{\say We compare five modes. Single node: the whole pipeline on one board, with or without the gate. Mode A is our design: gate on board one, classifier on board two. Mode A1 \pron{A-one} is the key control: the same two processes, but both on one board. Mode B runs the full pipeline on both boards side by side. Mode C uses a Spark standalone cluster. We follow every flow from send to verdict, so queueing time is included. A rate counts as sustained only if every flow gets its verdict within ten seconds. We replay ten thousand flows from the CICIDS2017 \pron{C-I-C I-D-S twenty seventeen} test split, and ten thousand from CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen}. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.}
 \end{frame}
 
 % ---------------------------------------------------------------- 1:20
@@ -209,7 +209,7 @@
       \fitwidth{%
       \begin{tabular}{lccc}
         \toprule
-        Mode & Flows/s & e2e p95 (s) & J / verdict \\
+        Mode & Flows/s & e2e p95 (s) & J per flow \\
         \midrule
         Single node         & 2.5            & 11.3          & 3.04 \\
         Single node + gate  & 2.0$^{*}$      & 7.8           & 3.04 \\
@@ -226,21 +226,23 @@
       \textbf{e2e p95}: send to verdict, queueing included.
       $^{*}$2.4--2.5 at 3\,flows/s, one repeat drained in 10.6\,s.
       $^{\dagger}$Lower bound: at 20\,flows/s one repeat kept up (17.1).
+      \textbf{J per flow} = board power (W) $\div$ flows/s.
     \end{column}
     \begin{column}{0.39\textwidth}
       \begin{itemize}\small
         \setlength{\itemsep}{0.4em}
         \item \bad{Running the gate inside the same Spark process gives no speedup.}
         \item \good{As a separate process on the same board: 7$\times$}, at
-              0.32\,J per verdict.
+              0.32\,J per flow.
         \item A second board adds 25\% more capacity (up to 22.4 flows/s) but doubles the energy.
       \end{itemize}
     \end{column}
   \end{columns}
   \takeaway{\textbf{Splitting stages gives the biggest gain}: one board
   with two separate processes is the most energy-efficient choice, and a second board only adds headroom.}
-  \note{\say This is the main result. First row: one board, one Spark process, 2.5 \pron{two point five} flows per second. If we add the gate inside the same Spark process, there is no gain. Two boards side by side, mode B, give only 3.3 \pron{three point three}. Now look at A1. Still one board, but the gate and the classifier run as two separate processes. It reaches 17.8 \pron{seventeen point eight} flows per second. That is seven times more, and it uses the least energy: 0.32 \pron{zero point three two} joules per verdict. With a second board, mode A, we reach 22.4 \pron{twenty-two point four} flows per second. That is about twenty-five percent more, but the energy per verdict almost doubles. So the message is: splitting the stages gives the biggest gain. A second board only adds headroom.
-\ifasked Inside one process, each batch still waits for a Spark call that costs seconds, however few flows reach it. As separate processes, the gate keeps reading while the classifier works. Mode C is a lower bound: at 20 \pron{twenty} flows per second one of two repeats kept up.}
+  \note{\say This is the main result. First row: one board, one Spark process, 2.5 \pron{two point five} flows per second. If we add the gate inside the same Spark process, there is no gain. Two boards side by side, mode B, give only 3.3 \pron{three point three}. Now look at A1. Still one board, but the gate and the classifier run as two separate processes. It reaches 17.8 \pron{seventeen point eight} flows per second. That is seven times more, and it uses the least energy: 0.32 \pron{zero point three two} joules per flow. With a second board, mode A, we reach 22.4 \pron{twenty-two point four} flows per second. That is about twenty-five percent more, but the energy per flow almost doubles. So the message is: splitting the stages gives the biggest gain. A second board only adds headroom.
+How to read the energy column: a board burns about five to six watts, busy or idle. Divide those watts by the flows per second. So the faster mode is also the cheaper one per flow.
+\ifasked Energy method: thirty seconds idle first, then we read the board power every 200 \pron{two hundred} milliseconds during the load. We use the whole-board power, because the load adds only about 1.5 \pron{one point five} watts. Inside one process, each batch still waits for a Spark call that costs seconds, however few flows reach it. As separate processes, the gate keeps reading while the classifier works. Mode C is a lower bound: at 20 \pron{twenty} flows per second one of two repeats kept up.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:35
@@ -343,14 +345,14 @@
 % ---------------------------------------------------------------- 0:45
 \begin{frame}{Result 5: the price of one unified stack}
   We serve with Spark for \emph{consistency with distributed training}.
-  What does that cost? The \emph{deployed forest}, exported, same board:
+  What does that cost? The \emph{deployed forest}, exported, same board:\par
   \vspace{0.5em}
   \centering
   \small
   \fitwidth{%
   \begin{tabular}{lccc}
     \toprule
-    Engine & Flows/s & Batch p95 (ms) & mJ per flow \\
+    Engine & Flows/s & Batch p95 (ms) & Extra mJ per flow \\
     \midrule
     PySpark (deployed) & 1.4      & 7515  & 1506 \\
     NumPy              & 54.8     & 194   & 11.3 \\
@@ -359,14 +361,14 @@
   \end{tabular}
   }
   \\[0.2em]{\scriptsize Batch 10, as deployed, with identical predictions on every
-  flow. mJ per flow: energy above the board's idle power. A Spark call costs
+  flow. Extra mJ: only the power added on top of the idle board. A Spark call costs
   $\approx$7\,s at any batch up to 1{,}000, so at batch 10{,}000 the gap is
   $\approx$27$\times$.}
   \takeaway{ONNX Runtime serves the same forest \num{$\approx$7{,}200$\times$}
   faster. Target for the next iteration: \key{train on Spark, serve with
   ONNX/TensorRT}.}
   \note{\say Last result. We serve with Spark to stay consistent with distributed training. What does that cost? We exported the deployed forest and ran it on the same board, at batch 10 \pron{ten} as deployed. All three engines give identical predictions. PySpark: 1.4 \pron{one point four} flows per second. NumPy: about 55 \pron{fifty-five}. ONNX Runtime: over ten thousand. That is about 7,200 \pron{seven thousand two hundred} times faster. The reason: one Spark call costs about seven seconds, at any batch size up to one thousand. So our next step is clear: train on Spark, serve with ONNX or TensorRT.
-\ifasked At batch 10,000 \pron{ten thousand} the gap shrinks to about 27 \pron{twenty-seven} times.}
+\ifasked At batch 10,000 \pron{ten thousand} the gap shrinks to about 27 \pron{twenty-seven} times. The energy column here counts only the extra power above idle, not the whole board as in Result 1.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:40
