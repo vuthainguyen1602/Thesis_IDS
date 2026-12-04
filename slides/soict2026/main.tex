@@ -60,11 +60,11 @@
   \begin{enumerate}
     \setlength{\itemsep}{1.1em}
     \item \textbf{PROBLEM AND CONTRIBUTIONS}\\
-          {\small Why placement on a small edge cluster is still an open question.}
+          {\small How to split the work across two small boards is still unclear.}
     \item \textbf{SYSTEM AND EVALUATION SETUP}\\
-          {\small A split two-stage pipeline, five deployment modes, every flow timed.}
+          {\small A two-step pipeline, five ways to run it, every flow timed.}
     \item \textbf{RESULTS AND CONCLUSION}\\
-          {\small Five results: capacity, live load, detection cost, a new network, serving engines.}
+          {\small Five results: speed, live load, missed attacks, a new network, faster engines.}
   \end{enumerate}
   \vfill
   \note{\say My talk has three parts. First, the problem and our contributions. Second, the system and how we measure it. Third, five results and the conclusion. Most of the time goes to the results.}
@@ -75,32 +75,31 @@
 \section{I.\ PROBLEM AND CONTRIBUTIONS}
 % =====================================================================
 
-\begin{frame}{Edge intrusion detection: three open gaps}
+\begin{frame}{Intrusion detection on small boards: three gaps}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
-      Detectors now \emph{fit} on single-board hardware --- but a monolithic
-      one classifies \key{every} flow and saturates an 8\,GB ARM board.
+      Detectors now \emph{fit} on small boards --- but one big detector
+      checks \key{every} flow and fills up an 8\,GB board.
       \vspace{0.6em}
 
-      \textbf{What the literature does not tell us}
+      \textbf{What past work does not tell us}
       \begin{enumerate}
         \item Recent edge IDS are measured on a \bad{single device}.
         \item Throughput, latency and \bad{energy} are rarely reported together.
-        \item Offline scores can be inflated by \bad{leaky protocols}.
+        \item Lab scores can be too high when \bad{test data leaks} into training.
       \end{enumerate}
     \end{column}
     \begin{column}{0.42\textwidth}
       \begin{alertblock}{Our question}
-        How should inference be \emph{placed} across a constrained two-node
-        edge cluster?
+        How should we \emph{split the work} across two small boards?
       \end{alertblock}
       \begin{exampleblock}{Our answer}
         Split it: a cheap \key{autoencoder gate} on board \#1, the heavy
-        \key{PySpark classifier} on board \#2, joined by a Kafka topic.
+        \key{PySpark classifier} on board \#2, connected by Kafka.
       \end{exampleblock}
     \end{column}
   \end{columns}
-  \note{\say Intrusion detectors now fit on small boards like the Jetson. But one detector that checks every flow quickly uses up an eight-gigabyte ARM board. In the literature we found three gaps. One: recent edge IDS are tested on a single device. Two: throughput, latency and energy are rarely reported together. Three: offline scores can be too high when the evaluation leaks information. So our question is: how should we place inference on a small two-node cluster? Our answer is to split it. A cheap autoencoder gate runs on board one. The heavy PySpark classifier runs on board two. A Kafka topic joins them.}
+  \note{\say Intrusion detectors now fit on small boards like the Jetson. But one detector that checks every flow quickly uses up an eight-gigabyte ARM board. In the literature we found three gaps. One: recent edge IDS are tested on a single device. Two: throughput, latency and energy are rarely reported together. Three: offline scores can be too high when the evaluation leaks information. So our question is: how should we split the work across two small boards? Our answer is to split it. A cheap autoencoder gate runs on board one. The heavy PySpark classifier runs on board two. A Kafka topic joins them.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:35
@@ -109,19 +108,18 @@
   detector}: the contribution is what we measured on real edge hardware.
   \vspace{0.3em}
   \begin{enumerate}\small
-    \item A \key{placement study} of a two-stage IDS on a two-board Jetson
-          cluster: single node with and without the gate, pipeline split on
-          one and on two boards, horizontal Kafka scaling, Spark standalone
-          cluster.
-    \item An \key{end-to-end evaluation}: sustained capacity, latency with
-          queueing, energy per verdict, and \key{precision / recall / F1 after
-          the gate} --- on CICIDS2017 and on CSE-CIC-IDS2018 replay.
-    \item A \key{same-model engine baseline}: PySpark vs.\ NumPy vs.\ ONNX
-          Runtime on the deployed forest.
-    \item \key{Open, reproducible scripts} tied to a leakage-aware Spark ML
-          training pipeline: the deployed model is the one validated offline.
+    \item \key{Five ways to run it}: the same two-step IDS on two Jetson
+          boards --- one board, split on one or two boards, two full copies,
+          and a Spark cluster.
+    \item \key{Full measurement}: speed, waiting time, energy per flow, and
+          \key{precision / recall / F1 after the gate} --- on CICIDS2017 and
+          CSE-CIC-IDS2018.
+    \item \key{Same model, three engines}: PySpark vs.\ NumPy vs.\ ONNX
+          Runtime.
+    \item \key{Open scripts} that anyone can rerun: the model on the board is
+          the one we tested offline, with no data leaks.
   \end{enumerate}
-  \note{\say To be clear, we do not propose a new detector. The autoencoder, Kafka and Spark are all standard. Our contribution is what we measured on real hardware. There are four parts. First, a placement study: the same pipeline deployed in five different ways. Second, an end-to-end evaluation: capacity, latency, energy, and also precision, recall and F1 \pron{F-one} after the gate, on two datasets. Third, the same model on three engines: Spark, NumPy and ONNX Runtime. Fourth, open scripts, so the model we deploy is the model we validated offline.}
+  \note{\say To be clear, we do not propose a new detector. The autoencoder, Kafka and Spark are all standard. Our contribution is what we measured on real hardware. There are four parts. First, the same pipeline run in five different ways. Second, a full measurement: capacity, latency, energy, and also precision, recall and F1 \pron{F-one} after the gate, on two datasets. Third, the same model on three engines: Spark, NumPy and ONNX Runtime. Fourth, open scripts, so the model we deploy is the model we validated offline.}
 \end{frame}
 
 % ---------------------------------------------------------------- 1:00
@@ -129,7 +127,7 @@
 \section{II.\ SYSTEM AND EVALUATION SETUP}
 % =====================================================================
 
-\begin{frame}{Split-deployment architecture}
+\begin{frame}{System overview: two steps on two boards}
   \centering
   \resizebox{0.70\textwidth}{!}{%
   \begin{tikzpicture}[
@@ -141,10 +139,10 @@
       arr/.style={-{Stealth[length=2.5mm]}, thick, draw=gray!60!black},
       dsh/.style={-{Stealth[length=2.5mm]}, thick, draw=accBlue, dashed},
   ]
-    \node[pc]  (pc)  at (0, 0.0)   {\textbf{Coordination server (PC, Docker)}\\[2pt]
+    \node[pc]  (pc)  at (0, 0.0)   {\textbf{Main PC (Docker)}\\[2pt]
         Apache Kafka \;$|$\; PostgreSQL \;$|$\; InfluxDB \;$|$\; Grafana \;$|$\; CSV flow replayer};
-    \node[jet] (j1)  at (-4.6,-3.2) {\textbf{Jetson Orin Nano Super \#1}\\[2pt] \key{Anomaly gate}\\[2pt]
-        Autoencoder filters out benign traffic};
+    \node[jet] (j1)  at (-4.6,-3.2) {\textbf{Jetson Orin Nano Super \#1}\\[2pt] \key{Gate}\\[2pt]
+        Autoencoder lets only\\ unusual flows through};
     \node[jet] (j2)  at ( 4.6,-3.2) {\textbf{Jetson Orin Nano Super \#2}\\[2pt] \key{Classifier}\\[2pt]
         PySpark \texttt{PipelineModel}\\ Benign / Attack};
     \node[mtr] (out) at (0,-6.0)   {Performance metrics $\rightarrow$ InfluxDB $\rightarrow$ Grafana \quad$|$\quad
@@ -156,14 +154,14 @@
     \draw[dsh] (j2.south) -- (out.north -| j2);
   \end{tikzpicture}}
   \\[0.15em]
-  \footnotesize The gate scores all 77 features. Its threshold is fixed
-  \emph{offline} on benign validation data, never on the test set. Batches of
-  20, or after 1\,s.
+  \footnotesize The gate uses all 77 features. Its threshold is set
+  \emph{before testing}, on normal traffic only. Flows are sent in groups of
+  20, or every 1\,s.
   \\[0.2em]
   {\tiny\textcolor{gray!55!black}{CICIDS2017: Sharafaldin et al., ICISSP 2018
   $\cdot$ Kafka: Kreps et al., NetDB 2011 $\cdot$ Spark: Zaharia et al.,
   HotCloud 2010.}}
-  \note{\say Here is the system. At the top, a PC runs Kafka, PostgreSQL, InfluxDB and Grafana. It also replays network flows from a CSV file, so every test is repeatable. Every flow goes first to board one. Board one runs the gate, a small autoencoder. It scores each flow on all 77 \pron{seventy-seven} features. If the flow looks normal, the gate marks it benign, and it stops there. If it looks unusual, the gate sends it to a second Kafka topic. Only about eleven percent of flows pass. Board two runs the classifier, a PySpark pipeline model. It says benign or attack, and writes the result back to PostgreSQL. Both boards send metrics to Grafana, and alerts go to email or Slack. One detail matters: the gate threshold is set offline on benign validation data, never on the test set.}
+  \note{\say Here is the system. At the top, a PC runs Kafka, PostgreSQL, InfluxDB and Grafana. It also replays network flows from a CSV file, so every test is repeatable. Every flow goes first to board one. Board one runs the gate, a small autoencoder. It scores each flow on all 77 \pron{seventy-seven} features. If the flow looks normal, the gate marks it benign, and it stops there. If it looks unusual, the gate sends it to a second Kafka topic. Only about eleven percent of flows pass. Board two runs the classifier, a PySpark pipeline model. It says benign or attack, and writes the result back to PostgreSQL. Both boards send metrics to Grafana, and alerts go to email or Slack. One detail matters: we set the gate threshold before testing, using normal traffic only.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:40
@@ -174,7 +172,7 @@
     \toprule
     Mode & Board \#1 & Board \#2 & In plain words \\
     \midrule
-    Single node          & [(gate $\rightarrow$) classifier] & ---  & \bad{1 program}, gate off or on (baseline) \\
+    Single node          & [(gate $\rightarrow$) classifier] & ---  & \bad{1 program}, gate off or on (the base case) \\
     \textbf{A: Split (ours)} & [\key{gate}] & [\key{classifier}] & \good{2 programs}, one per board \\
     A1: Split, one board & ---          & [gate]\,[classifier] & \good{2 programs} on one board, side by side \\
     B: Horizontal        & [everything] & [everything]      & two full copies share the flows, gate off \\
@@ -192,7 +190,7 @@
     \begin{column}{0.52\textwidth}
       \raggedright\footnotesize
       \key{Timing}: each flow, send to result, waiting included.\\[0.15em]
-      \key{Sustained}: all results in within 10\,s after sending stops.\\[0.15em]
+      \key{Keeps up}: all results in within 10\,s after sending stops.\\[0.15em]
       \key{Power}: the board's own meter (\texttt{tegrastats}).
     \end{column}
     \begin{column}{0.44\textwidth}
@@ -202,7 +200,7 @@
       CSE-CIC-IDS2018 flows, 1--40 flows/s, 2 runs each.
     \end{column}
   \end{columns}
-  \note{\say We compare five ways to place the pipeline on two boards. Look at the table: what runs on board one, and what runs on board two. Two words first. The gate is a small autoencoder \pron{AW-toh-en-KOH-der}: it lets through only the unusual flows, about eleven percent. The classifier is the Random Forest in Spark: it says attack or benign \pron{bih-NINE}. Each pair of brackets is one program. Single node: one program does everything. With the gate on, the gate runs first, then the classifier, one after the other. While Spark is busy, no one reads new flows. Mode A is our design: two programs, the gate on board one, the classifier on board two. Mode A1 \pron{A-one} is the key control: the same two programs, but both on one board. They work at the same time: the gate keeps reading while the classifier is busy. So A1 tells us if the gain comes from the second board, or from splitting into two programs. Mode B, horizontal \pron{hor-ih-ZON-tal}: two full copies, one on each board. Mode C: a Spark cluster, both boards as workers. How we measure: we time every flow from the moment we send it to the moment it gets a result, so waiting time counts. A rate is sustained \pron{suh-STAINED} only if, after we stop sending, all results come in within ten seconds. So the system keeps up. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.
+  \note{\say We compare five ways to place the pipeline on two boards. Look at the table: what runs on board one, and what runs on board two. Two words first. The gate is a small autoencoder \pron{AW-toh-en-KOH-der}: it lets through only the unusual flows, about eleven percent. The classifier is the Random Forest in Spark: it says attack or benign \pron{bih-NINE}. Each pair of brackets is one program. Single node: one program does everything. With the gate on, the gate runs first, then the classifier, one after the other. While Spark is busy, no one reads new flows. Mode A is our design: two programs, the gate on board one, the classifier on board two. Mode A1 \pron{A-one} is the key control: the same two programs, but both on one board. They work at the same time: the gate keeps reading while the classifier is busy. So A1 tells us if the gain comes from the second board, or from splitting into two programs. Mode B, horizontal \pron{hor-ih-ZON-tal}: two full copies, one on each board. Mode C: a Spark cluster, both boards as workers. How we measure: we time every flow from the moment we send it to the moment it gets a result, so waiting time counts. A rate counts only if, after we stop sending, all results come in within ten seconds. So the system keeps up. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.
 \ifasked Mode B runs with the gate off. In mode C the host PC is the Spark master. We replay ten thousand flows from the CICIDS2017 \pron{C-I-C I-D-S twenty seventeen} test split, and ten thousand from CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen}, at 1 to 40 flows per second, two runs per rate.}
 \end{frame}
 
@@ -257,35 +255,36 @@ How to read the energy column: a board burns about five to six watts, busy or id
 \end{frame}
 
 % ---------------------------------------------------------------- 0:35
-\begin{frame}{Result 2: the load asymmetry is visible live}
+\begin{frame}{Result 2: the classifier does almost all the work}
   \begin{columns}[c]
     \begin{column}{0.63\textwidth}
       \centering
       \includegraphics[width=\textwidth]{grafana_peak_load.png}
     \end{column}
     \begin{column}{0.35\textwidth}
-      At peak load, split mode\\{\scriptsize (full 10{,}000-flow replay, deployed model)}:
+      At the busiest moment, split mode\\{\scriptsize (all 10{,}000 flows replayed)}:
       \begin{itemize}
         \item gate node: \good{1.3\% CPU}
         \item classifier node: \bad{94.5\% CPU}
       \end{itemize}
       \vspace{0.5em}
-      The classifier uses almost all the computing power. Moving it away from
-      the input path prevents system bottlenecks.
+      The classifier is the slow part. Keep it off the board that reads the
+      flows.
     \end{column}
   \end{columns}
-  \note{\say This is the Grafana view at peak load in split mode, during the full replay. The gate board uses 1.3 \pron{one point three} percent CPU. The classifier board uses 94.5 \pron{ninety-four point five} percent. Almost all the work is in the classifier. That is why we move it off the input path.}
+  \note{\say This is the Grafana view at peak load in split mode, during the full replay. The gate board uses 1.3 \pron{one point three} percent CPU. The classifier board uses 94.5 \pron{ninety-four point five} percent. Almost all the work is in the classifier. That is why we keep it off the board that reads the flows.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:35
-\begin{frame}{Result 3: what the gate costs, end to end}
+\begin{frame}{Result 3: the price of the gate is missed attacks}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
       \centering\small
       \fitwidth{%
       \begin{tabular}{lcccc}
         \toprule
-        Mode & Attacks & Missed: gate / clf & FP & F1 \\
+        Mode & Attacks & Missed by         & False  & F1 \\
+                & & gate / classifier & alarms &    \\
         \midrule
         \textbf{A: full replay} & 1{,}518 & 463 / 0 & 0 & \num{0.820} \\
         A1: split, one board    & 882     & 278 / 0 & 0 & 0.813 \\
@@ -295,8 +294,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
       \end{tabular}
       }
       \\[0.3em]
-      \raggedright\scriptsize Final verdicts of the deployed pipeline against
-      the replay labels. Full replay: all 10{,}000 flows once, 20 flows/s for
+      \raggedright\scriptsize Final results compared with the true labels. Full replay: all 10{,}000 flows once, 20 flows/s for
       500\,s. Classifier alone, offline: F1 0.996.
     \end{column}
     \begin{column}{0.42\textwidth}
@@ -305,14 +303,14 @@ How to read the energy column: a board burns about five to six watts, busy or id
         \item \good{Precision 100\%}: no false alarm on 8{,}483 benign flows.
         \item \bad{Recall 69.5\%}: every missed attack was \emph{skipped by the
               gate}. The classifier made no error on what it received.
-        \item The gate's threshold alone sets the end-to-end F1.
+        \item So only the gate threshold decides the final F1.
       \end{itemize}
     \end{column}
   \end{columns}
-  \takeaway{The capacity gain is paid for in recall: the gate is a
-  \key{tunable trade-off}, not a free filter.}
-  \note{\say Now, what do we pay for this speed? We compare every final verdict with the replay labels. In the full replay there are 1,518 \pron{one thousand five hundred eighteen} attacks. Precision is 100 \pron{one hundred} percent: not one false alarm on 8,483 \pron{eight thousand four hundred eighty-three} benign flows. But recall is 69.5 \pron{sixty-nine point five} percent: 463 \pron{four hundred sixty-three} attacks were missed. And every one of them was skipped by the gate. The classifier made no error on the flows it received. With the gate off, F1 \pron{F-one} is 1.0 \pron{one point zero}. So the gate threshold alone sets the end-to-end F1 \pron{F-one}. The gate is a trade-off we can tune, not a free filter.
-\ifasked The deployed quantile 0.995 \pron{zero point nine nine five} skips 89.4 \pron{eighty-nine point four} percent of flows. A lower threshold raises recall but sends more flows to Spark.}
+  \takeaway{Speed costs missed attacks: the gate threshold trades
+  \key{speed against recall}, and we can tune it.}
+  \note{\say Now, what do we pay for this speed? We compare every final result with the true labels. In the full replay there are 1,518 \pron{one thousand five hundred eighteen} attacks. Precision is 100 \pron{one hundred} percent: not one false alarm on 8,483 \pron{eight thousand four hundred eighty-three} benign flows. But recall is 69.5 \pron{sixty-nine point five} percent: 463 \pron{four hundred sixty-three} attacks were missed. And every one of them was skipped by the gate. The classifier made no error on the flows it received. With the gate off, F1 \pron{F-one} is 1.0 \pron{one point zero}. So only the gate threshold decides the final F1 \pron{F-one}. We can tune it: more speed, or more recall.
+\ifasked The threshold we use, quantile 0.995 \pron{zero point nine nine five} skips 89.4 \pron{eighty-nine point four} percent of flows. A lower threshold raises recall but sends more flows to Spark.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:50
@@ -326,37 +324,37 @@ How to read the energy column: a board burns about five to six watts, busy or id
         Replayed flows & CICIDS2017 & CSE-CIC-IDS2018 \\
         \midrule
         Gate forwards           & 11\%   & \bad{30\%} \\
-        Benign it forwards      & 0.6\%  & 28\% \\
-        Sustained (flows/s)     & 22.4   & \bad{$\approx$8} \\
+        Normal flows it forwards & 0.6\%  & 28\% \\
+        Max speed (flows/s)     & 22.4   & \bad{$\approx$8} \\
         Recall / F1             & 69.5\% / 0.82 & \bad{0.8\% / 0.016} \\
         Classifier alone, recall & 99.8\% & 1.8\% \\
         \bottomrule
       \end{tabular}
       }
       \\[0.3em]
-      \raggedright\scriptsize Same deployed split, models trained on
+      \raggedright\scriptsize Same split system, models trained on
       CICIDS2017, 10{,}000 flows each, replayed once. Precision 100\% in both.
     \end{column}
     \begin{column}{0.42\textwidth}
       \begin{itemize}\small
         \setlength{\itemsep}{0.4em}
-        \item The gate flags new normal traffic as anomalous: the classifier
-              gets \bad{3$\times$ more traffic}.
+        \item The gate thinks the new normal traffic is unusual: the
+              classifier gets \bad{3$\times$ more flows}.
         \item The classifier itself misses almost every 2018 attack.
-        \item Offline: 1\% labelled target flows restore F1 to 0.92 and
-              0.99 (2017$\rightarrow$2018, 2018$\rightarrow$2017).
+        \item Offline: adding 1\% labelled flows from the new network brings
+              F1 back to 0.92 and 0.99 (2017$\rightarrow$2018, 2018$\rightarrow$2017).
       \end{itemize}
     \end{column}
   \end{columns}
-  \takeaway{Neither detection \emph{nor capacity} transfers: a new network
-  needs a \key{recalibrated gate} and a \key{retrained classifier}.}
-  \note{\say Next, we change the network. We replay ten thousand CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen} flows, with the same models trained on CICIDS2017 \pron{C-I-C I-D-S twenty seventeen}. Two things break. First, capacity. The gate sees the new normal traffic as unusual. It forwards 30 \pron{thirty} percent of flows instead of 11 \pron{eleven}, so the classifier gets three times more work. The sustained rate falls from 22.4 \pron{twenty-two point four} to about 8 \pron{eight} flows per second. Second, detection. Recall falls below one percent. Even the classifier alone catches only 1.8 \pron{one point eight} percent of these attacks. Offline, one percent of labelled target flows brings F1 \pron{F-one} back to 0.92 \pron{zero point nine two} and 0.99 \pron{zero point nine nine}. So a new network needs a recalibrated gate and a retrained classifier.}
+  \takeaway{Neither detection \emph{nor speed} carries over: a new network
+  needs a \key{new gate threshold} and a \key{retrained classifier}.}
+  \note{\say Next, we change the network. We replay ten thousand CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen} flows, with the same models trained on CICIDS2017 \pron{C-I-C I-D-S twenty seventeen}. Two things break. First, capacity. The gate sees the new normal traffic as unusual. It forwards 30 \pron{thirty} percent of flows instead of 11 \pron{eleven}, so the classifier gets three times more work. The top speed falls from 22.4 \pron{twenty-two point four} to about 8 \pron{eight} flows per second. Second, detection. Recall falls below one percent. Even the classifier alone catches only 1.8 \pron{one point eight} percent of these attacks. Offline, one percent of labelled target flows brings F1 \pron{F-one} back to 0.92 \pron{zero point nine two} and 0.99 \pron{zero point nine nine}. So a new network needs a new gate threshold and a retrained classifier.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:45
-\begin{frame}{Result 5: the price of one unified stack}
-  We serve with Spark for \emph{consistency with distributed training}.
-  What does that cost? The \emph{deployed forest}, exported, same board:\par
+\begin{frame}{Result 5: Spark is the slow part}
+  We run Spark on the board because \emph{we train with Spark}. What does
+  that cost? Same model, same board, three engines:\par
   \vspace{0.5em}
   \centering
   \small
@@ -365,20 +363,20 @@ How to read the energy column: a board burns about five to six watts, busy or id
     \toprule
     Engine & Flows/s & Batch p95 (ms) & Extra mJ per flow \\
     \midrule
-    PySpark (deployed) & 1.4      & 7515  & 1506 \\
+    PySpark (in use) & 1.4      & 7515  & 1506 \\
     NumPy              & 54.8     & 194   & 11.3 \\
     \textbf{ONNX Runtime} & \num{10{,}092} & \num{1.2} & \num{0.087} \\
     \bottomrule
   \end{tabular}
   }
-  \\[0.2em]{\scriptsize Batch 10, as deployed, with identical predictions on every
+  \\[0.2em]{\scriptsize Groups of 10 flows, as on the board, with identical predictions on every
   flow. Extra mJ: only the power added on top of the idle board. A Spark call costs
   $\approx$7\,s at any batch up to 1{,}000, so at batch 10{,}000 the gap is
   $\approx$27$\times$.}
   \takeaway{ONNX Runtime serves the same forest \num{$\approx$7{,}200$\times$}
-  faster. Target for the next iteration: \key{train on Spark, serve with
+  faster. Next step: \key{train with Spark, run with
   ONNX/TensorRT}.}
-  \note{\say Last result. We serve with Spark to stay consistent with distributed training. What does that cost? We exported the deployed forest and ran it on the same board, at batch 10 \pron{ten} as deployed. All three engines give identical predictions. PySpark: 1.4 \pron{one point four} flows per second. NumPy: about 55 \pron{fifty-five}. ONNX Runtime: over ten thousand. That is about 7,200 \pron{seven thousand two hundred} times faster. The reason: one Spark call costs about seven seconds, at any batch size up to one thousand. So our next step is clear: train on Spark, serve with ONNX or TensorRT.
+  \note{\say Last result. We run Spark on the board because we train with Spark. What does that cost? We took the same model and ran it on the same board, in groups of 10 \pron{ten} flows, as on the board. All three engines give identical predictions. PySpark: 1.4 \pron{one point four} flows per second. NumPy: about 55 \pron{fifty-five}. ONNX Runtime: over ten thousand. That is about 7,200 \pron{seven thousand two hundred} times faster. The reason: one Spark call costs about seven seconds, at any batch size up to one thousand. So our next step is clear: train on Spark, serve with ONNX or TensorRT.
 \ifasked At batch 10,000 \pron{ten thousand} the gap shrinks to about 27 \pron{twenty-seven} times. The energy column here counts only the extra power above idle, not the whole board as in Result 1.}
 \end{frame}
 
@@ -388,12 +386,12 @@ How to read the energy column: a board burns about five to six watts, busy or id
     \begin{column}{0.53\textwidth}
       \textbf{What we showed}
       \begin{itemize}\small
-        \item Reproducible edge IDS: Kafka $+$ PySpark on Jetson Orin Nano Super.
-        \item Decoupled stages: \good{2.5 $\rightarrow$ 17.8 flows/s} on one
-              board (0.32\,J), \good{22.4} on two (0.60\,J), e2e p95
-              $\approx$7\,s.
-        \item End to end: \good{precision 100\%}, \bad{recall 69.5\%}, F1 0.82.
-              Every miss is a gate skip.
+        \item An edge IDS anyone can rerun: Kafka $+$ PySpark on Jetson Orin Nano Super.
+        \item Two programs: \good{2.5 $\rightarrow$ 17.8 flows/s} on one
+              board (0.32\,J), \good{22.4} on two (0.60\,J); 95\% of
+              results within $\approx$7\,s.
+        \item Final results: \good{precision 100\%}, \bad{recall 69.5\%}, F1 0.82.
+              Every miss comes from the gate.
         \item ONNX serves the same forest $\approx$7{,}200$\times$ faster.
       \end{itemize}
     \end{column}
@@ -401,17 +399,17 @@ How to read the energy column: a board burns about five to six watts, busy or id
       \textbf{Limitations}
       \begin{itemize}\footnotesize
         \item Two-node lab cluster over Wi-Fi, replayed traffic.
-        \item No transfer to CSE-CIC-IDS2018 without retraining.
+        \item Does not carry over to CSE-CIC-IDS2018 without retraining.
         \item Kafka and the database stay on a host PC.
-        \item GPU unused (CPU-only pipeline), evasion untested.
+        \item GPU unused (CPU only); not tested against attackers who hide.
       \end{itemize}
       \textbf{Next}
       \begin{itemize}\footnotesize
-        \item ONNX/TensorRT serving, live-traffic validation, retraining under drift.
+        \item Run with ONNX/TensorRT, test on live traffic, retrain when traffic changes.
       \end{itemize}
     \end{column}
   \end{columns}
-  \note{\say To conclude. We built a reproducible edge IDS with Kafka and PySpark on Jetson Orin Nano Super boards. Splitting the stages raises capacity from 2.5 \pron{two point five} to 17.8 \pron{seventeen point eight} flows per second on one board, and to 22.4 \pron{twenty-two point four} on two. End to end, precision is 100 \pron{one hundred} percent, but recall is 69.5 \pron{sixty-nine point five} percent, and every miss comes from the gate. ONNX serves the same model about 7,200 \pron{seven thousand two hundred} times faster than Spark. The limits: two boards over Wi-Fi, replayed traffic, Kafka on a host PC, and no GPU yet. Next, we move to ONNX serving and test on live traffic.}
+  \note{\say To conclude. We built an edge IDS that anyone can rerun, with Kafka and PySpark on Jetson Orin Nano Super boards. Splitting into two programs raises the speed from 2.5 \pron{two point five} to 17.8 \pron{seventeen point eight} flows per second on one board, and to 22.4 \pron{twenty-two point four} on two. In the final results, precision is 100 \pron{one hundred} percent, but recall is 69.5 \pron{sixty-nine point five} percent, and every miss comes from the gate. ONNX serves the same model about 7,200 \pron{seven thousand two hundred} times faster than Spark. The limits: two boards over Wi-Fi, replayed traffic, Kafka on a host PC, and no GPU yet. Next, we move to ONNX serving and test on live traffic.}
 \end{frame}
 
 % ---------------------------------------------------------------- 7:00
@@ -442,7 +440,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
           \hfill{\key{closest system}}
     \item[{[8]}] Arp, D. et al. \emph{Dos and Don'ts of Machine Learning in Computer
           Security}. USENIX Security 2022.
-          \hfill{\key{leakage-aware protocol}}
+          \hfill{\key{avoiding data leaks}}
   \end{itemize}
   \note{Not presented --- shown while taking questions, so sources are on
   screen if the audience asks. Full list is in the paper.}
