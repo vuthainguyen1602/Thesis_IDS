@@ -26,6 +26,8 @@
 \newcommand{\ifasked}{\par\smallskip\textbf{If asked:} }
 % How to say a number or name aloud, right after it: 22.4 \pron{twenty-two point four}.
 \newcommand{\pron}[1]{{\color{gray!60!black}\itshape[#1]}}
+% Numbered circle that matches the callouts on the Grafana screenshot.
+\newcommand{\cn}[1]{\tikz[baseline=(c.base)]\node[circle, fill=black!80, text=white, font=\scriptsize\bfseries, inner sep=1.2pt](c){#1};\ }
 
 \graphicspath{%
   {../../papers/soict2026/results/remeasure_20260930/}%
@@ -256,23 +258,36 @@ How to read the energy column: a board burns about five to six watts, busy or id
 
 % ---------------------------------------------------------------- 0:35
 \begin{frame}{Result 2: the classifier does almost all the work}
-  \begin{columns}[c]
-    \begin{column}{0.63\textwidth}
-      \centering
-      \includegraphics[width=\textwidth]{grafana_peak_load.png}
+  \small Grafana, mode 5. \textcolor{accBlue}{Blue} = board \#1 (gate),
+  \textcolor{orange!90!black}{orange} = board \#2 (classifier).\par
+  \normalsize
+  \vspace{0.4em}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{tikzpicture}[co/.style={circle, fill=black!80, text=white, font=\scriptsize\bfseries, inner sep=1.2pt}]
+        \node[anchor=south west, inner sep=0] (img) at (0,0)
+          {\includegraphics[width=\linewidth]{grafana_peak_load.png}};
+        \begin{scope}[x={(img.south east)}, y={(img.north west)}]
+          \node[co] at (0.47,0.90) {1};
+          \node[co] at (0.97,0.90) {2};
+          \node[co] at (0.47,0.40) {3};
+          \node[co] at (0.72,0.40) {4};
+          \node[co] at (0.97,0.40) {5};
+        \end{scope}
+      \end{tikzpicture}
     \end{column}
-    \begin{column}{0.35\textwidth}
-      At the busiest moment, mode 5\\{\scriptsize (all 10{,}000 flows replayed)}:
-      \begin{itemize}
-        \item gate node: \good{1.3\% CPU}
-        \item classifier node: \bad{94.5\% CPU}
-      \end{itemize}
-      \vspace{0.5em}
-      The classifier is the slow part. Keep it off the board that reads the
-      flows.
+    \begin{column}{0.40\textwidth}
+      \raggedright\footnotesize
+      \cn{1}Flows per second: board \#1 sees \emph{every} flow, board \#2 only the few passed on.\\[0.35em]
+      \cn{2}Attacks found, over time.\\[0.35em]
+      \cn{3}Time per check: board \#2 is much slower.\\[0.35em]
+      \cn{4}CPU: board \#1 \good{1.3\%}, board \#2 \bad{94.5\%}.\\[0.35em]
+      \cn{5}Memory: board \#2 uses more.
     \end{column}
   \end{columns}
-  \note{\say This is the Grafana view at the busiest moment in mode five, during the full replay. The gate board uses 1.3 \pron{one point three} percent CPU. The classifier board uses 94.5 \pron{ninety-four point five} percent. Almost all the work is in the classifier. That is why we keep it off the board that reads the flows.}
+  \takeaway{The gate is cheap: its board is almost idle. The classifier is
+  \key{the slow part}, so it sets the top speed. Keep it off the board that reads the flows.}
+  \note{\say This is our live dashboard, Grafana \pron{gruh-FAH-nah}, at the busiest moment in mode five, during the full replay. Blue is board one, the gate. Orange is board two, the classifier. Chart one: board one sees every flow, board two only the few that the gate passes on. Chart three: board two needs much more time for each check. Now look at chart four, the CPU. The gate board uses 1.3 \pron{one point three} percent CPU. The classifier board uses 94.5 \pron{ninety-four point five} percent. Almost all the work is in the classifier. That is why we keep it off the board that reads the flows.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:35
