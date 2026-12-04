@@ -211,47 +211,49 @@
 \section{III.\ RESULTS AND CONCLUSION}
 % =====================================================================
 
-\begin{frame}{Result 1: decoupling the stages sustains 7--9$\times$ the load}
+\begin{frame}{Result 1: two programs handle 7--9$\times$ more flows}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{0.95}%
+  \fitwidth{%
+  \begin{tabular}{llccc}
+    \toprule
+    Mode & What runs & Flows/s $\uparrow$ & Time to result, p95 (s) $\downarrow$ & J per flow $\downarrow$ \\
+    \midrule
+    Single node          & \bad{1 program}, 1 board        & 2.5                   & 11.3 & 3.04 \\
+    Single node $+$ gate & \bad{1 program}, gate inside    & 2.0$^{*}$             & 7.8  & 3.04 \\
+    B: Horizontal        & 2 full copies, 2 boards         & 3.3                   & 8.2  & 3.20 \\
+    C: Spark cluster     & 1 Spark job over 2 boards       & $\geq$8.7$^{\dagger}$ & 5.2  & 1.15 \\
+    A1: Split, one board & \good{2 programs}, 1 board      & \num{17.8}            & 5.3  & \num{0.32} \\
+    \textbf{A: Split}    & \good{2 programs}, 2 boards     & \num{22.4}            & \num{7.1} & \num{0.60} \\
+    \bottomrule
+  \end{tabular}
+  }\par
+  \vspace{0.2em}
+  {\raggedright\scriptsize
+  $\uparrow$/$\downarrow$: higher/lower is better.
+  \textbf{Flows/s}: most flows per second with every result within 10\,s.
+  \textbf{p95}: 95\% of flows get a result within this time.
+  \textbf{J per flow} = board W $\div$ flows/s.
+  $^{*}$2.4--2.5 at 3\,flows/s. $^{\dagger}$Lower bound.\par}
+  \vspace{0.3em}
   \begin{columns}[T]
-    \begin{column}{0.58\textwidth}
-      \centering\small
-      \fitwidth{%
-      \begin{tabular}{lccc}
-        \toprule
-        Mode & Flows/s & e2e p95 (s) & J per flow \\
-        \midrule
-        Single node         & 2.5            & 11.3          & 3.04 \\
-        Single node + gate  & 2.0$^{*}$      & 7.8           & 3.04 \\
-        B: Horizontal       & 3.3            & 8.2           & 3.20 \\
-        C: Spark cluster    & $\geq$8.7$^{\dagger}$ & 5.2       & 1.15 \\
-        A1: Split, one board & \num{17.8}    & 5.3           & \num{0.32} \\
-        \textbf{A: Split}   & \num{22.4}     & \num{7.1}     & \num{0.60} \\
-        \bottomrule
-      \end{tabular}
-      }
-      \\[0.3em]
-      \raggedright\scriptsize
-      \textbf{Flows/s}: sustained, every flow done within 10\,s.
-      \textbf{e2e p95}: send to verdict, queueing included.
-      $^{*}$2.4--2.5 at 3\,flows/s, one repeat drained in 10.6\,s.
-      $^{\dagger}$Lower bound: at 20\,flows/s one repeat kept up (17.1).
-      \textbf{J per flow} = board power (W) $\div$ flows/s.
+    \begin{column}{0.32\textwidth}
+      \raggedright\footnotesize
+      \bad{Gate inside the same program}: no gain (2.5 $\rightarrow$ 2.0).
     \end{column}
-    \begin{column}{0.39\textwidth}
-      \begin{itemize}\small
-        \setlength{\itemsep}{0.4em}
-        \item \bad{Running the gate inside the same Spark process gives no speedup.}
-        \item \good{As a separate process on the same board: 7$\times$}, at
-              0.32\,J per flow.
-        \item A second board adds 25\% more capacity (up to 22.4 flows/s) but doubles the energy.
-      \end{itemize}
+    \begin{column}{0.32\textwidth}
+      \raggedright\footnotesize
+      \good{Gate as its own program}, same board: \textbf{7$\times$} (2.5 $\rightarrow$ 17.8).
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \raggedright\footnotesize
+      \key{Second board}: only $+$25\% (17.8 $\rightarrow$ 22.4), energy $\times$2.
     \end{column}
   \end{columns}
-  \takeaway{\textbf{Splitting stages gives the biggest gain}: one board
-  with two separate processes is the most energy-efficient choice, and a second board only adds headroom.}
-  \note{\say This is the main result. First row: one board, one Spark process, 2.5 \pron{two point five} flows per second. If we add the gate inside the same Spark process, there is no gain. Two boards side by side, mode B, give only 3.3 \pron{three point three}. Now look at A1. Still one board, but the gate and the classifier run as two separate processes. It reaches 17.8 \pron{seventeen point eight} flows per second. That is seven times more, and it uses the least energy: 0.32 \pron{zero point three two} joules per flow. With a second board, mode A, we reach 22.4 \pron{twenty-two point four} flows per second. That is about twenty-five percent more, but the energy per flow almost doubles. So the message is: splitting the stages gives the biggest gain. A second board only adds headroom.
+  \takeaway{The gain comes from \textbf{splitting into two programs}, not from the second board.}
+  \note{\say This is the main result. How to read it: more flows per second is better, less time and less energy are better. First row: one board, one program, 2.5 \pron{two point five} flows per second. If we add the gate inside the same program, there is no gain. Two boards side by side, mode B, give only 3.3 \pron{three point three}. Now look at A1. Still one board, but the gate and the classifier run as two separate programs. It reaches 17.8 \pron{seventeen point eight} flows per second. That is seven times more, and it uses the least energy: 0.32 \pron{zero point three two} joules per flow. With a second board, mode A, we reach 22.4 \pron{twenty-two point four} flows per second. That is about twenty-five percent more, but the energy per flow almost doubles. So the message is: the gain comes from splitting into two programs, not from the second board.
 How to read the energy column: a board burns about five to six watts, busy or idle. Divide those watts by the flows per second. So the faster mode is also the cheaper one per flow.
-\ifasked Energy method: thirty seconds idle first, then we read the board power every 200 \pron{two hundred} milliseconds during the load. We use the whole-board power, because the load adds only about 1.5 \pron{one point five} watts. Inside one process, each batch still waits for a Spark call that costs seconds, however few flows reach it. As separate processes, the gate keeps reading while the classifier works. Mode C is a lower bound: at 20 \pron{twenty} flows per second one of two repeats kept up.}
+\ifasked Energy method: thirty seconds idle first, then we read the board power every 200 \pron{two hundred} milliseconds during the load. We use the whole-board power, because the load adds only about 1.5 \pron{one point five} watts. Inside one process, each batch still waits for a Spark call that costs seconds, however few flows reach it. As separate programs, the gate keeps reading while the classifier works. Mode C is a lower bound: at 20 \pron{twenty} flows per second one of two repeats kept up.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:35
