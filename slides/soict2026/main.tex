@@ -314,41 +314,43 @@ How to read the energy column: a board burns about five to six watts, busy or id
 \end{frame}
 
 % ---------------------------------------------------------------- 0:50
-\begin{frame}{Result 4: another network --- CSE-CIC-IDS2018}
+\begin{frame}{Result 4: on a new network, it gets slower and misses attacks}
+  \small
+  Models trained on \key{CICIDS2017}. We replay 10{,}000 flows from a
+  \emph{different} network, \key{CSE-CIC-IDS2018}, with no retraining (mode 5).
+  \vspace{0.3em}
   \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.50\textwidth}
       \centering\small
       \fitwidth{%
       \begin{tabular}{lcc}
         \toprule
-        Replayed flows & CICIDS2017 & CSE-CIC-IDS2018 \\
+        Test flows from     & 2017 (same) & 2018 (new) \\
         \midrule
-        Gate forwards           & 11\%   & \bad{30\%} \\
-        Normal flows it forwards & 0.6\%  & 28\% \\
-        Max speed (flows/s)     & 22.4   & \bad{$\approx$8} \\
-        Recall / F1             & 69.5\% / 0.82 & \bad{0.8\% / 0.016} \\
-        Classifier alone, recall & 99.8\% & 1.8\% \\
+        Gate passes on      & 11\%   & \bad{30\%} \\
+        Speed (flows/s)     & 22.4   & \bad{$\approx$8} \\
+        Attacks found       & 69.5\% & \bad{0.8\%} \\
+        Classifier alone finds & 99.8\% & \bad{1.8\%} \\
         \bottomrule
       \end{tabular}
-      }
-      \\[0.3em]
-      \raggedright\scriptsize Mode 5, models trained on
-      CICIDS2017, 10{,}000 flows each, replayed once. Precision 100\% in both.
+      }\par
+      \vspace{0.2em}
+      {\raggedright\scriptsize No false alarms in either case.\par}
     \end{column}
-    \begin{column}{0.42\textwidth}
-      \begin{itemize}\small
-        \setlength{\itemsep}{0.4em}
-        \item The gate thinks the new normal traffic is unusual: the
-              classifier gets \bad{3$\times$ more flows}.
-        \item The classifier itself misses almost every 2018 attack.
-        \item Offline: adding 1\% labelled flows from the new network brings
-              F1 back to 0.92 and 0.99 (2017$\rightarrow$2018, 2018$\rightarrow$2017).
-      \end{itemize}
+    \begin{column}{0.47\textwidth}
+      \raggedright\small
+      \textbf{Problem 1: slower.} The new normal traffic looks unusual to the
+      gate, so it passes on 3$\times$ more flows.\\[0.3em]
+      \textbf{Problem 2: misses attacks.} Even the classifier alone misses
+      almost all 2018 attacks.\\[0.3em]
+      \good{\textbf{Fix (offline):}} add just 1\% labelled flows from the
+      new network $\rightarrow$ F1 back to 0.92--0.99.
     \end{column}
   \end{columns}
-  \takeaway{Neither detection \emph{nor speed} carries over: a new network
-  needs a \key{new gate threshold} and a \key{retrained classifier}.}
-  \note{\say Next, we change the network. We replay ten thousand CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen} flows, with the same models trained on CICIDS2017 \pron{C-I-C I-D-S twenty seventeen}. Two things break. First, capacity. The gate sees the new normal traffic as unusual. It forwards 30 \pron{thirty} percent of flows instead of 11 \pron{eleven}, so the classifier gets three times more work. The top speed falls from 22.4 \pron{twenty-two point four} to about 8 \pron{eight} flows per second. Second, detection. Recall falls below one percent. Even the classifier alone catches only 1.8 \pron{one point eight} percent of these attacks. Offline, one percent of labelled target flows brings F1 \pron{F-one} back to 0.92 \pron{zero point nine two} and 0.99 \pron{zero point nine nine}. So a new network needs a new gate threshold and a retrained classifier.}
+  \takeaway{A new network needs a \key{new gate threshold} and a
+  \key{retrained classifier}.}
+  \note{\say Next, what happens on a new network? Our models are trained on CICIDS2017 \pron{C-I-C I-D-S twenty seventeen}. Now we replay ten thousand flows from another network, CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen}, with no retraining. Two problems. Problem one: it gets slower. The new normal traffic looks unusual to the gate, so the gate passes on 30 \pron{thirty} percent of flows instead of 11 \pron{eleven}. The classifier gets three times more work, and the speed falls from 22.4 \pron{twenty-two point four} to about 8 \pron{eight} flows per second. Problem two: it misses attacks. It finds less than one percent of them. And it is not only the gate: even the classifier alone finds just 1.8 \pron{one point eight} percent. The fix: offline, if we add just one percent of labelled flows from the new network, F1 \pron{F-one} comes back to 0.92 \pron{zero point nine two} and 0.99 \pron{zero point nine nine}. So a new network needs a new gate threshold and a retrained classifier.
+\ifasked Of the normal 2018 flows, the gate passes on 28 \pron{twenty-eight} percent, against 0.6 \pron{zero point six} percent for 2017. End-to-end F1 \pron{F-one} is 0.82 \pron{zero point eight two} on 2017 and 0.016 \pron{zero point zero one six} on 2018, with precision 100 percent in both. The 1 percent fix gives 0.92 \pron{zero point nine two} from 2017 to 2018, and 0.99 \pron{zero point nine nine} from 2018 to 2017.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:45
