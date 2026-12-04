@@ -8,7 +8,7 @@ Numbers must match the manuscripts in every deck.
 
 | Deck | Language | Length | Output PDF |
 |---|---|---|---|
-| `soict2026/` | English | ~9:00 of a 15-min slot (title + outline + 10 talk slides + 3 section pages + references = 16 pages; 7 backup slides in `backup.tex`, left out) | `output/pdfs/SOICT2026_slides.pdf` |
+| `soict2026/` | English | ~9:00 of a 15-min slot (title + outline + 10 talk slides + 3 section pages + references + thank-you = 17 pages; 7 backup slides in `backup.tex`, left out) | `output/pdfs/SOICT2026_slides.pdf` |
 | `soict2026_vi/` | Vietnamese | ~12:30, detailed (14 talk slides + 3 section pages + references + 6 backup = 26 pages) | `output/pdfs/SOICT2026_slides_vi.pdf` |
 | `fair2026/` | English | 7 min (8 talk slides + 3 section pages + references + 5 backup = 19 pages) | `output/pdfs/FAIR2026_slides.pdf` |
 | `fair2026_vi/` | Vietnamese | ~10 min, detailed (outline + 11 talk slides + 3 section pages + references + 10 backup = 28 pages) | `output/pdfs/FAIR2026_slides_vi.pdf` |

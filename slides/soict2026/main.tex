@@ -450,6 +450,16 @@ How to read the energy column: a board burns about five to six watts, busy or id
 \end{frame}
 
 % =====================================================================
+% After \appendix, so it is not counted in the 1/12 ... 12/12 footer.
+\appendix
+{\setbeamertemplate{footline}{}
+\begin{frame}[standout]
+  Thank you for listening!\\[0.6em]
+  {\Large Questions?}
+  \note{\say Thank you for listening. I am happy to take your questions.}
+\end{frame}
+}
+
 % Backup slides are kept in backup.tex and left out of the published deck.
 \ifdefined\withbackup\input{backup.tex}\fi
 
