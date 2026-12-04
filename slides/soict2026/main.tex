@@ -78,7 +78,7 @@
 \begin{frame}{Intrusion detection on small boards: three gaps}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
-      Detectors now \emph{fit} on small boards --- but one big detector
+      Detectors now \emph{fit} on small boards, but one big detector
       checks \key{every} flow and fills up an 8\,GB board.
       \vspace{0.6em}
 
@@ -109,17 +109,17 @@
   \vspace{0.3em}
   \begin{enumerate}\small
     \item \key{Five ways to run it}: the same two-step IDS on two Jetson
-          boards --- one board, two copies, a Spark cluster, and split on one or
+          boards: one board, two copies, a Spark cluster, and split on one or
           on two boards.
     \item \key{Full measurement}: speed, waiting time, energy per flow, and
-          \key{precision / recall / F1 after the gate} --- on CICIDS2017 and
+          \key{precision / recall / F1 after the gate}, on CICIDS2017 and
           CSE-CIC-IDS2018.
     \item \key{Same model, three engines}: PySpark vs.\ NumPy vs.\ ONNX
           Runtime.
     \item \key{Open scripts} that anyone can rerun: the model on the board is
           the one we tested offline, with no data leaks.
   \end{enumerate}
-  \note{\say To be clear, we do not propose a new detector. The autoencoder, Kafka and Spark are all standard. Our contribution is what we measured on real hardware. There are four parts. First, the same pipeline run in five different ways. Second, a full measurement: capacity, latency, energy, and also precision, recall and F1 \pron{F-one} after the gate, on two datasets. Third, the same model on three engines: Spark, NumPy and ONNX Runtime. Fourth, open scripts, so the model we deploy is the model we validated offline.}
+  \note{\say We do not propose a new detector. The autoencoder, Kafka and Spark are all standard. Our contribution is what we measured on real hardware. There are four parts. First, the same pipeline run in five different ways. Second, a full measurement: capacity, latency, energy, and also precision, recall and F1 \pron{F-one} after the gate, on two datasets. Third, the same model on three engines: Spark, NumPy and ONNX Runtime. Fourth, open scripts, so the model we deploy is the model we validated offline.}
 \end{frame}
 
 % ---------------------------------------------------------------- 1:00
@@ -161,7 +161,7 @@
   {\tiny\textcolor{gray!55!black}{CICIDS2017: Sharafaldin et al., ICISSP 2018
   $\cdot$ Kafka: Kreps et al., NetDB 2011 $\cdot$ Spark: Zaharia et al.,
   HotCloud 2010.}}
-  \note{\say Here is the system. At the top, a PC runs Kafka, PostgreSQL, InfluxDB and Grafana. It also replays network flows from a CSV file, so every test is repeatable. Every flow goes first to board one. Board one runs the gate, a small autoencoder. It scores each flow on all 77 \pron{seventy-seven} features. If the flow looks normal, the gate marks it benign, and it stops there. If it looks unusual, the gate sends it to a second Kafka topic. Only about eleven percent of flows pass. Board two runs the classifier, a PySpark pipeline model. It says benign or attack, and writes the result back to PostgreSQL. Both boards send metrics to Grafana, and alerts go to email or Slack. One detail matters: we set the gate threshold before testing, using normal traffic only.}
+  \note{\say Here is the system. At the top, a PC runs Kafka, PostgreSQL, InfluxDB and Grafana. It also replays network flows from a CSV file, so every test is repeatable. Every flow goes first to board one. Board one runs the gate, a small autoencoder. It scores each flow on all 77 \pron{seventy-seven} features. If the flow looks normal, the gate marks it benign, and it stops there. If it looks unusual, the gate sends it to a second Kafka topic. Only about eleven percent of flows pass. Board two runs the classifier, a PySpark pipeline model. It says benign or attack, and writes the result back to PostgreSQL. Both boards send metrics to Grafana, and alerts go to email or Slack. We set the gate threshold before testing, using normal traffic only.}
 \end{frame}
 
 % ---------------------------------------------------------------- 0:40
@@ -197,10 +197,10 @@
       \raggedright\scriptsize
       \textbf{Setup}: 2$\times$ Jetson Orin Nano Super (8\,GB), PySpark 3.4.1,
       Kafka 3.5, Wi-Fi. Replay 10{,}000 test flows (15\% attacks) $+$ 10{,}000
-      CSE-CIC-IDS2018 flows, 1--40 flows/s, 2 runs each.
+      CSE-CIC-IDS2018 flows, 1 to 40 flows/s, 2 runs each.
     \end{column}
   \end{columns}
-  \note{\say We compare five ways to place the pipeline on two boards. Look at the table: what runs on board one, and what runs on board two. Two words first. The gate is a small autoencoder \pron{AW-toh-en-KOH-der}: it lets through only the unusual flows, about eleven percent. The classifier is the Random Forest in Spark: it says attack or benign \pron{bih-NINE}. Each pair of brackets is one program. There are five modes, numbered one to five. Mode one: one board, one program does everything. With the gate on, the gate runs first, then the classifier, one after the other. While Spark is busy, no one reads new flows. Mode two: two full copies, one on each board. Mode three: a Spark cluster, both boards as workers. Mode four: two programs, the gate and the classifier, both on one board. They work at the same time: the gate keeps reading while the classifier is busy. Mode five is our design: the same two programs, one on each board. Mode four is the key test: it tells us if the gain comes from the second board, or from splitting into two programs. How we measure: we time every flow from the moment we send it to the moment it gets a result, so waiting time counts. A rate counts only if, after we stop sending, all results come in within ten seconds. So the system keeps up. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.
+  \note{\say We compare five ways to place the pipeline on two boards. Look at the table: what runs on board one, and what runs on board two. First, the two parts. The gate is a small autoencoder \pron{AW-toh-en-KOH-der}: it lets through only the unusual flows, about eleven percent. The classifier is the Random Forest in Spark: it says attack or benign \pron{bih-NINE}. Each pair of brackets is one program. There are five modes, numbered one to five. Mode one: one board, one program does everything. With the gate on, the gate runs first, then the classifier, one after the other. While Spark is busy, no one reads new flows. Mode two: two full copies, one on each board. Mode three: a Spark cluster, both boards as workers. Mode four: two programs, the gate and the classifier, both on one board. They work at the same time: the gate keeps reading while the classifier is busy. Mode five is our design: the same two programs, one on each board. Mode four is the most important test: it tells us if the gain comes from the second board, or from splitting into two programs. How we measure: we time every flow from the moment we send it to the moment it gets a result, so waiting time counts. A rate counts only if, after we stop sending, all results come in within ten seconds. So the system keeps up. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.
 \ifasked In the paper, modes two to five are called B, C, A1 \pron{A-one} and A. Mode two runs with the gate off. In mode three the host PC is the Spark master. We replay ten thousand flows from the CICIDS2017 \pron{C-I-C I-D-S twenty seventeen} test split, and ten thousand from CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen}, at 1 to 40 flows per second, two runs per rate.}
 \end{frame}
 
@@ -209,7 +209,7 @@
 \section{III.\ RESULTS AND CONCLUSION}
 % =====================================================================
 
-\begin{frame}{Result 1: two programs handle 7--9$\times$ more flows}
+\begin{frame}{Result 1: two programs handle 7 to 9$\times$ more flows}
   \centering\footnotesize
   \renewcommand{\arraystretch}{0.95}%
   \fitwidth{%
@@ -231,8 +231,8 @@
   $\uparrow$/$\downarrow$: higher/lower is better.
   \textbf{Flows/s}: highest rate the system keeps up with (all results in within 10\,s after sending stops).
   \textbf{p95}: 95\% of flows get a result within this time.
-  \textbf{J per flow} = board W $\div$ flows/s, measured at 2--18\,flows/s.
-  $^{*}$2.4--2.5 at 3\,flows/s. $^{\dagger}$Lower bound.\par}
+  \textbf{J per flow} = board W $\div$ flows/s, measured at 2 to 18\,flows/s.
+  $^{*}$2.4 to 2.5 at 3\,flows/s. $^{\dagger}$Lower bound.\par}
   \vspace{0.3em}
   \begin{columns}[T]
     \begin{column}{0.32\textwidth}
@@ -344,7 +344,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
       \textbf{Problem 2: misses attacks.} Even the classifier alone misses
       almost all 2018 attacks.\\[0.3em]
       \good{\textbf{Fix (offline):}} add just 1\% labelled flows from the
-      new network $\rightarrow$ F1 back to 0.92--0.99.
+      new network $\rightarrow$ F1 back to 0.92 and 0.99.
     \end{column}
   \end{columns}
   \takeaway{A new network needs a \key{new gate threshold} and a
@@ -378,7 +378,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
   \takeaway{ONNX Runtime serves the same forest \num{$\approx$7{,}200$\times$}
   faster. Next step: \key{train with Spark, run with
   ONNX/TensorRT}.}
-  \note{\say Last result. We run Spark on the board because we train with Spark. What does that cost? We took the same model and ran it on the same board, in groups of 10 \pron{ten} flows, as on the board. All three engines give identical predictions. PySpark: 1.4 \pron{one point four} flows per second. NumPy: about 55 \pron{fifty-five}. ONNX Runtime: over ten thousand. That is about 7,200 \pron{seven thousand two hundred} times faster. The reason: one Spark call costs about seven seconds, at any batch size up to one thousand. So our next step is clear: train on Spark, serve with ONNX or TensorRT.
+  \note{\say Last result. We run Spark on the board because we train with Spark. What does that cost? We took the same model and ran it on the same board, in groups of 10 \pron{ten} flows, as on the board. All three engines give identical predictions. PySpark: 1.4 \pron{one point four} flows per second. NumPy: about 55 \pron{fifty-five}. ONNX Runtime: over ten thousand. That is about 7,200 \pron{seven thousand two hundred} times faster. The reason: one Spark call costs about seven seconds, at any batch size up to one thousand. So our next step is to train with Spark and run the model with ONNX or TensorRT.
 \ifasked At batch 10,000 \pron{ten thousand} the gap shrinks to about 27 \pron{twenty-seven} times. The energy column here counts only the extra power above idle, not the whole board as in Result 1.}
 \end{frame}
 
@@ -444,7 +444,7 @@ How to read the energy column: a board burns about five to six watts, busy or id
           Security}. USENIX Security 2022.
           \hfill{\key{avoiding data leaks}}
   \end{itemize}
-  \note{Not presented --- shown while taking questions, so sources are on
+  \note{Not presented. Shown while taking questions, so sources are on
   screen if the audience asks. Full list is in the paper.}
 \end{frame}
 
