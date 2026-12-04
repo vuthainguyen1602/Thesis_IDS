@@ -192,7 +192,7 @@
     \begin{column}{0.52\textwidth}
       \raggedright\footnotesize
       \key{Timing}: each flow, send to result, waiting included.\\[0.15em]
-      \key{Sustained}: every flow gets its result within 10\,s.\\[0.15em]
+      \key{Sustained}: all results in within 10\,s after sending stops.\\[0.15em]
       \key{Power}: the board's own meter (\texttt{tegrastats}).
     \end{column}
     \begin{column}{0.44\textwidth}
@@ -202,7 +202,7 @@
       CSE-CIC-IDS2018 flows, 1--40 flows/s, 2 runs each.
     \end{column}
   \end{columns}
-  \note{\say We compare five ways to place the pipeline on two boards. Look at the table: what runs on board one, and what runs on board two. Two words first. The gate is a small autoencoder \pron{AW-toh-en-KOH-der}: it lets through only the unusual flows, about eleven percent. The classifier is the Random Forest in Spark: it says attack or benign \pron{bih-NINE}. Each pair of brackets is one program. Single node: one program does both steps, one after the other. While Spark is busy, no one reads new flows. Mode A is our design: two programs, the gate on board one, the classifier on board two. Mode A1 \pron{A-one} is the key control: the same two programs, but both on one board. They work at the same time: the gate keeps reading while the classifier is busy. So A1 tells us if the gain comes from the second board, or from splitting into two programs. Mode B, horizontal \pron{hor-ih-ZON-tal}: two full copies, one on each board. Mode C: a Spark cluster, both boards as workers. How we measure: we time every flow from the moment we send it to the moment it gets a result, so waiting time counts. A rate is sustained \pron{suh-STAINED} only if every flow gets its result within ten seconds. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.
+  \note{\say We compare five ways to place the pipeline on two boards. Look at the table: what runs on board one, and what runs on board two. Two words first. The gate is a small autoencoder \pron{AW-toh-en-KOH-der}: it lets through only the unusual flows, about eleven percent. The classifier is the Random Forest in Spark: it says attack or benign \pron{bih-NINE}. Each pair of brackets is one program. Single node: one program does both steps, one after the other. While Spark is busy, no one reads new flows. Mode A is our design: two programs, the gate on board one, the classifier on board two. Mode A1 \pron{A-one} is the key control: the same two programs, but both on one board. They work at the same time: the gate keeps reading while the classifier is busy. So A1 tells us if the gain comes from the second board, or from splitting into two programs. Mode B, horizontal \pron{hor-ih-ZON-tal}: two full copies, one on each board. Mode C: a Spark cluster, both boards as workers. How we measure: we time every flow from the moment we send it to the moment it gets a result, so waiting time counts. A rate is sustained \pron{suh-STAINED} only if, after we stop sending, all results come in within ten seconds. So the system keeps up. Power comes from the board's own meter, a tool called tegrastats \pron{TEG-ra-stats}.
 \ifasked Single node runs with the gate off or on. Mode B runs with the gate off. In mode C the host PC is the Spark master. We replay ten thousand flows from the CICIDS2017 \pron{C-I-C I-D-S twenty seventeen} test split, and ten thousand from CSE-CIC-IDS2018 \pron{C-S-E C-I-C I-D-S twenty eighteen}, at 1 to 40 flows per second, two runs per rate.}
 \end{frame}
 
@@ -231,9 +231,9 @@
   \vspace{0.2em}
   {\raggedright\scriptsize
   $\uparrow$/$\downarrow$: higher/lower is better.
-  \textbf{Flows/s}: most flows per second with every result within 10\,s.
+  \textbf{Flows/s}: highest rate the system keeps up with (all results in within 10\,s after sending stops).
   \textbf{p95}: 95\% of flows get a result within this time.
-  \textbf{J per flow} = board W $\div$ flows/s.
+  \textbf{J per flow} = board W $\div$ flows/s, measured at 2--18\,flows/s.
   $^{*}$2.4--2.5 at 3\,flows/s. $^{\dagger}$Lower bound.\par}
   \vspace{0.3em}
   \begin{columns}[T]
