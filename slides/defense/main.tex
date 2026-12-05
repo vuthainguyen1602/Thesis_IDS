@@ -798,4 +798,110 @@
 \end{frame}
 }
 
+% =====================================================================
+% SLIDE DỰ PHÒNG — chỉ mở khi hội đồng hỏi (dữ liệu, tiền xử lý, loại thuật toán)
+% =====================================================================
+\appendix
+
+\begin{frame}[label=bk-prep]{Dự phòng --- Quy trình tạo dữ liệu đã chuẩn bị (CICIDS2017)}
+  \centering\small
+  \fitwidth{%
+  \begin{tabular}{clr}
+    \toprule
+    Bước & Thao tác (PySpark) & Số dòng còn lại \\
+    \midrule
+    1 & Gộp 8 tệp CSV, chuẩn hóa tên cột, căn chỉnh lược đồ (\texttt{unionByName}) & \\
+    2 & $\pm\infty \rightarrow$ NaN, bỏ null/NaN, bỏ dòng trùng hoàn toàn & 2.520.798 \\
+    3 & Nhãn nhị phân: BENIGN $=0$, tấn công $=1$ (giữ \texttt{label} gốc cho đa lớp) & 2.520.798 \\
+    4 & \key{Loại rò rỉ I}: bỏ IP, flow\_id, timestamp, protocol, \texttt{destination/source\_port} & 77 đặc trưng \\
+    5 & \key{Loại rò rỉ II}: khử trùng lặp theo vector đặc trưng ($-$243.914 dòng) & \\
+      & \quad bỏ cả nhóm nhãn mâu thuẫn: \bad{270 nhóm, $-$44.260 dòng} & 2.232.624 \\
+    6 & Chia ngẫu nhiên 80/20, \texttt{seed}=42, lưu Parquet & \\
+      & \quad Train (tách tiếp 80/20 thành base-train / validation) & 1.785.349 \\
+      & \quad Test (giữ đến cuối, không tham gia lựa chọn nào) & 447.275 \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.6em}
+
+  \small Kiểm tra: $2.520.798 - 243.914 - 44.260 = 2.232.624$. Các bước khử
+  trùng lặp là \key{tất định}: chạy lại cho đúng cùng số dòng.
+  \note{Bước 4 và 5 chạy trước khi chia tập, nên không mẫu nào nằm ở cả train
+  lẫn test. Nhóm nhãn mâu thuẫn bị bỏ cả nhóm vì không biết nhãn nào đúng.}
+\end{frame}
+
+\begin{frame}[label=bk-data]{Dự phòng --- Bộ dữ liệu: 77 đặc trưng và nhãn}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering\small
+      \fitwidth{%
+      \begin{tabular}{lr}
+        \toprule
+        Nhóm đặc trưng (CICFlowMeter) & Số lượng \\
+        \midrule
+        Gói và byte (độ dài, tốc độ, kích thước TB) & 25 \\
+        Thời gian (duration, IAT, active, idle) & 23 \\
+        Cờ TCP (FIN, SYN, RST, PSH, ACK, URG, \ldots) & 12 \\
+        Header, cửa sổ khởi tạo, segment & 7 \\
+        Bulk (fwd/bwd) & 6 \\
+        Subflow (fwd/bwd) & 4 \\
+        \midrule
+        \textbf{Tổng} & \textbf{77} \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.5em}
+
+      \footnotesize Hai cột nhãn: \texttt{label} (15 giá trị: BENIGN + 14 loại
+      tấn công) và \texttt{label\_binary} (0/1).
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\small
+      \fitwidth{%
+      \begin{tabular}{lrrr}
+        \toprule
+        & Benign & Attack & \% Attack \\
+        \midrule
+        Train & 1.516.283 & 269.066 & 15,1 \\
+        Test  & 380.119   & 67.156  & 15,0 \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.6em}
+
+      \raggedright\footnotesize
+      \textbf{Lưu ý khi xem dữ liệu}
+      \begin{itemize}\footnotesize
+        \item 8 cột luôn hằng số (bwd PSH/URG, 6 cột bulk): đặc điểm của
+              CICFlowMeter; RF và SHAP cho độ quan trọng $0$ nên tự rơi khỏi Top-30.
+        \item \texttt{fwd\_header\_length} lặp hai lần: lỗi có sẵn trong CSV gốc.
+        \item Mất cân bằng $\approx$ 85/15 $\rightarrow$ trọng số lớp, đánh giá bằng F1 / AUC-PR.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{Nếu hội đồng muốn xem dữ liệu thật: mở data/train\_data.parquet bằng
+  pandas, in shape, danh sách cột, head() và value\_counts() của label.
+  Cột destination\_port vẫn còn trong tệp Parquet nhưng không đưa vào
+  VectorAssembler.}
+\end{frame}
+
+\begin{frame}[label=bk-algos]{Dự phòng --- Vì sao một số thuật toán bị loại}
+  \centering\small
+  \fitwidth{%
+  \begin{tabular}{lll}
+    \toprule
+    Thuật toán & Bị loại ở đâu & Lý do \\
+    \midrule
+    LightGBM & Không vào danh sách 8 & Thư viện gốc chỉ chạy x86\_64, không chạy trên Jetson ARM64 \\
+    KNN & Không vào danh sách 8 & Spark MLlib không có; mỗi dự đoán duyệt cả tập train \\
+    XGBoost & Không đưa lên biên & F1 cao nhất (0,9970) nhưng cần thư viện native ngoài Spark ML; \\
+            & & chỉ hơn RF $\approx$0,0015 F1 \\
+    LR, SVM, NB, MLP & Không vào Top-3 ensemble & Xếp theo F1 trên \key{tập validation}, không dùng tập test \\
+    DT, GBT & Thua RF ở pha biên & Ba ứng viên đại diện cây đơn / boosting / bagging; \\
+            & & RF cân bằng nhất giữa F1, độ trễ và tài nguyên \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.6em}
+
+  \small Tiêu chí loại: \key{triển khai được trên ARM64 trong Spark ML}, và mọi
+  phép xếp hạng chỉ dùng tập validation.
+\end{frame}
+
 \end{document}
