@@ -365,14 +365,14 @@
 % ---------------------------------------------------------------- 0:45
 \begin{frame}{Result 5: Spark is the slow part}
   We run Spark on the board because \emph{we train with Spark}. What does
-  that cost? Same model, same board, three engines:\par
+  that cost? Same model, same board, three engines, \key{batch of 10 flows}:\par
   \vspace{0.5em}
   \centering
   \small
   \fitwidth{%
   \begin{tabular}{lccc}
     \toprule
-    Engine & Flows/s & Batch p95 (ms) & Extra mJ per flow \\
+    Engine & Flows/s (batch 10) & Batch p95 (ms) & Extra mJ per flow \\
     \midrule
     PySpark (in use) & 1.4      & 7515  & 1506 \\
     NumPy              & 54.8     & 194   & 11.3 \\
@@ -380,13 +380,13 @@
     \bottomrule
   \end{tabular}
   }
-  \\[0.2em]{\scriptsize Groups of 10 flows, same predictions. Extra mJ: power added on top of the
-  idle board. A Spark call takes about 7\,s for up to 1{,}000 flows. With 10{,}000 the gap is
+  \\[0.2em]{\scriptsize Same predictions. PySpark: 10 flows $\div$ about 7\,s per Spark call $\approx$ 1.4 flows/s;
+  the 7\,s barely changes up to 1{,}000 flows. Extra mJ: power added on top of the idle board. With batch 10{,}000 the gap is
   about 27 times.}
   \takeaway{ONNX Runtime serves the same forest \num{about 7{,}200 times}
   faster. Next step: \key{train with Spark, run with
   ONNX/TensorRT}.}
-  \note{\say Last result. We run Spark on the board because we train with Spark. What does that cost? We ran the same model on the same board with three engines. All three give the same predictions. PySpark: 1.4 \pron{one point four} flows per second. NumPy \pron{NUM-pie}: about 55 \pron{fifty-five}. ONNX \pron{ON-iks} Runtime: over ten thousand. That is about 7,200 \pron{seventy-two hundred} times faster. Why? One Spark call takes about seven seconds, even for a small group. So our next step: train with Spark, and run the model with ONNX or TensorRT \pron{TEN-ser R-T}.
+  \note{\say Last result. We run Spark on the board because we train with Spark. What does that cost? We ran the same model on the same board with three engines. All three give the same predictions. Each call gets a batch of 10 \pron{ten} flows. PySpark: 1.4 \pron{one point four} flows per second. NumPy \pron{NUM-pie}: about 55 \pron{fifty-five}. ONNX \pron{ON-iks} Runtime: over ten thousand. That is about 7,200 \pron{seventy-two hundred} times faster. Why? One Spark call takes about seven seconds, even for a small group. So our next step: train with Spark, and run the model with ONNX or TensorRT \pron{TEN-ser R-T}.
 \ifasked At batch 10,000 \pron{ten thousand} the gap shrinks to about 27 \pron{twenty-seven} times. The energy column here counts only the extra power above idle, not the whole board as in Result 1.}
 \end{frame}
 
