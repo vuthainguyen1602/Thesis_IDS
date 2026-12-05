@@ -803,6 +803,125 @@
 % =====================================================================
 \appendix
 
+\begin{frame}[label=bk-novelty]{Dự phòng --- Đề tài đã có ai làm chưa? Khác ở đâu?}
+  \small Hướng \key{IDS trên Spark/Kafka đã có}. Luận văn không nhận là đầu
+  tiên, mà lấp ba chỗ trống trong phạm vi khảo sát:
+  \vspace{0.4em}
+
+  \centering
+  \fitwidth{%
+  \begin{tabular}{ll}
+    \toprule
+    Các công trình trước & Luận văn \\
+    \midrule
+    Spark/Kafka: chỉ báo độ chính xác, thời gian chạy; & Đo thông lượng, độ trễ, CPU, RAM, năng lượng \\
+    \quad không nêu phần cứng, không chạy trên biên & \quad trên cụm 2 Jetson Orin Nano Super \\
+    IDS trên Jetson: đo trên \bad{một bo mạch} & \key{Hai nút}: tách pipeline, mở rộng ngang, cụm Spark \\
+    CICIDS2017: điểm gần hoàn hảo, có dấu hiệu rò rỉ & Loại rò rỉ trước khi chia + kiểm tra khác bộ (2018) \\
+    RF, SHAP, PCA so trên các pipeline khác nhau & So cả ba trên \key{cùng một pipeline} \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.6em}
+
+  \raggedright\small
+  \textbf{Vì sao ít người làm phần biên phân tán?} Spark chạy trên JVM, nặng so
+  với bo ARM 8\,GB; muốn đo năng lượng và thông lượng phải có phần cứng thật.
+  \textbf{Giới hạn:} CICIDS2017 không phải lưu lượng IoT --- tính ``IoT'' nằm ở
+  kịch bản triển khai biên.
+\end{frame}
+
+\begin{frame}[label=bk-rf]{Dự phòng --- ``RF Top-30'' khác mô hình Random Forest thế nào?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{RF để \emph{xếp hạng đặc trưng}}
+        \small
+        \begin{itemize}\small
+          \item 100 cây, độ sâu 10, không trọng số lớp
+          \item Chỉ huấn luyện trên tập train
+          \item Độ quan trọng MDI (giảm Gini) $\rightarrow$ giữ Top-30
+          \item \bad{Bỏ đi} sau khi chọn xong đặc trưng
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{RF để \emph{phân loại}}
+        \small
+        \begin{itemize}\small
+          \item 200 cây, độ sâu 15, có \texttt{weightCol}
+          \item Một trong 8 bộ phân loại
+          \item Huấn luyện trên tập đặc trưng đã chọn
+          \item \key{Triển khai} trên Jetson: F1 = 0,9959
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  \small
+  ``RF Top-30 + XGBoost'' = chọn 30 đặc trưng bằng độ quan trọng của RF, rồi
+  huấn luyện XGBoost trên 30 đặc trưng đó.\\[0.3em]
+  \textbf{Thêm SHAP} vì MDI thiên về đặc trưng nhiều giá trị. Cùng 30 đặc
+  trưng, SHAP hơn RF importance \good{+0,48\% đến +1,15\%} trên mọi thuật toán
+  họ cây.
+\end{frame}
+
+\begin{frame}[label=bk-pipeline]{Dự phòng --- Phương pháp tạo \texttt{PipelineModel} và so sánh}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Cách làm (Spark ML)}
+      \begin{enumerate}\small
+        \item \texttt{VectorAssembler} $\rightarrow$ \texttt{StandardScaler}
+              (z-score) $\rightarrow$ bộ phân loại; \texttt{fit()} ra
+              \texttt{PipelineModel}.
+        \item Siêu tham số: Grid Search (\texttt{ParamGridBuilder}) +
+              \texttt{CrossValidator}, chạy phân tán.
+        \item Xếp hạng 8 mô hình theo F1 trên \key{tập validation} (16\%).
+        \item So sánh phương pháp bằng \key{kiểm định thống kê}.
+        \item Xuất \texttt{PipelineModel}, nạp thẳng lên Jetson: chuẩn hóa và
+              thứ tự đặc trưng khớp đúng lúc huấn luyện.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{So với cách người khác dùng}
+      \begin{itemize}\small
+        \item \textbf{scikit-learn Pipeline}: cùng ý tưởng, chỉ chạy một máy.
+        \item \textbf{TensorFlow / PyTorch}: chủ yếu offline, theo lô.
+        \item \textbf{ONNX Runtime / TensorRT}: suy luận biên nhanh hơn nhiều
+              --- cùng khu rừng qua ONNX nhanh hơn PySpark \bad{$\approx$7.200
+              lần}.
+      \end{itemize}
+      \vspace{0.3em}
+      \small \textbf{Hướng tiếp:} huấn luyện bằng Spark, suy luận bằng ONNX.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=bk-bias]{Dự phòng --- Dữ liệu bị thiên lệch: xử lý thế nào?}
+  \centering
+  \fitwidth{%
+  \begin{tabular}{lll}
+    \toprule
+    Loại thiên lệch & Cách xử lý & Kết quả / giới hạn \\
+    \midrule
+    Mất cân bằng lớp ($\approx$85/15) & \texttt{weightCol} nghịch tần suất; \texttt{scale\_pos\_weight} & Đánh giá bằng F1, AUC-PR; \\
+      & & \quad MLP không hỗ trợ trọng số \\
+    Trùng lặp, rò rỉ nhãn & Bỏ cổng, protocol; khử trùng lặp theo đặc trưng & Bỏ 270 nhóm nhãn mâu thuẫn \\
+      & & \quad (44.260 dòng) \\
+    Chọn mô hình & Tập test không tham gia chọn đặc trưng, & Ngưỡng cổng lọc chốt trên \\
+      & \quad siêu tham số, Top-3 & \quad validation benign \\
+    Bản thân bộ dữ liệu & Kiểm tra khác bộ: CSE-CIC-IDS2018 & F1 rơi xuống \bad{0,03--0,30}; \\
+      & & \quad \bad{chưa xử lý được}, phải huấn luyện lại \\
+    Lớp hiếm (đa lớp) & Báo cáo F1 theo từng lớp & SQL Injection 6/6, Bot 158/290 \\
+      & & \quad bị đoán thành Benign \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.6em}
+
+  \small Hướng tiếp: tăng mẫu lớp hiếm, hiệu chỉnh cổng lọc và huấn luyện lại
+  trên lưu lượng của mạng mới.
+  \note{F1 khác bộ chia thành hai nhóm (11 lượt thấp, 7 lượt cao trong 18
+  lượt), nên báo theo khoảng chứ không báo trung bình.}
+\end{frame}
+
 \begin{frame}[label=bk-prep]{Dự phòng --- Quy trình tạo dữ liệu đã chuẩn bị (CICIDS2017)}
   \centering\small
   \fitwidth{%
