@@ -1015,4 +1015,74 @@
   trễ và tài nguyên.}
 \end{frame}
 
+\begin{frame}[label=bk-memory]{Dự phòng --- Dữ liệu lớn chạy thế nào trên Jetson 8\,GB?}
+  \centering\small
+  \key{Không nạp toàn bộ dữ liệu vào RAM.}
+  \vspace{0.6em}
+
+  \fitwidth{%
+  \begin{tabular}{ll}
+    \toprule
+    Cơ chế & Tác dụng \\
+    \midrule
+    CSV $\rightarrow$ Parquet trên máy chủ & Nén, đọc theo cột: train + test $\approx$ 290\,MB \\
+    Spark chia phân vùng (32) & Executor chỉ giữ phân vùng đang xử lý \\
+    Executor 3\,GB, driver 3\,GB & Chừa RAM cho hệ điều hành và GPU \\
+    Spill xuống đĩa + 8\,GB swap NVMe & Không tràn bộ nhớ lúc cao điểm \\
+    Suy luận: micro-batch từ Kafka & Bộ nhớ theo kích thước lô, không theo cả bộ \\
+    CSE-CIC-IDS2018 (16 triệu luồng) & Mẫu phân tầng 20\% \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.6em}
+
+  Giới hạn: \bad{minh chứng khái niệm}, vài triệu luồng, chưa ở mức terabyte.
+  \note{Dạ, dữ liệu không nạp toàn bộ vào RAM. Tiền xử lý CSV sang Parquet chạy
+  trên máy chủ. Trên Jetson, Spark đọc Parquet theo cột và xử lý theo từng phân
+  vùng; mỗi executor chỉ dùng 3\,GB, thiếu RAM thì ghi tạm xuống đĩa, và mỗi
+  Jetson có thêm 8\,GB swap trên NVMe. RAM 8\,GB dùng chung giữa CPU và GPU nên
+  phải chừa chỗ. Pha suy luận chạy theo micro-batch từ Kafka, cổng lọc ở
+  Jetson 1 bỏ bớt lưu lượng bình thường, nên bộ nhớ chỉ phụ thuộc kích thước lô.
+  Mô hình rất nhỏ: RF khoảng 3,7\,MB. CSE-CIC-IDS2018 khoảng 16 triệu luồng
+  ($\sim$6\,GB) quá lớn so với 8\,GB nên dùng mẫu 20\% phân tầng (còn 2,39 triệu
+  sau khử trùng lặp). Chủ động nhận giới hạn: đây là minh chứng khái niệm với
+  vài triệu luồng, chưa phải dữ liệu cỡ terabyte; ưu điểm của Spark là mở rộng
+  bằng cách thêm nút mà không đổi mã nguồn.}
+\end{frame}
+
+\begin{frame}[label=bk-overfit]{Dự phòng --- F1 0,997 với SHAP Top-30 có phải overfitting?}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Không phải overfitting}
+        \small Đo trên \key{tập test tách riêng}\\
+        Test không tham gia chọn mô hình\\
+        Bỏ cổng đích; khử trùng lặp trước chia\\
+        SHAP-30 $\equiv$ 77 đặc trưng (TOST)
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Nhưng CICIDS2017 ``dễ''}
+        \small AUC-PR khác bộ:\\
+        2017$\rightarrow$2018: 0,9997 $\rightarrow$ \bad{0,4849}\\
+        2018$\rightarrow$2017: 0,9679 $\rightarrow$ \bad{0,1926}\\
+        1\% nhãn miền đích: F1 \good{0,92 / 0,99}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \centering\small
+  Vấn đề là \key{dịch chuyển phân phối}, không phải học vẹt tập huấn luyện.
+  \note{Dạ, không phải overfitting theo nghĩa thông thường, vì 0,997 (XGBoost;
+  RF 0,9955) đo trên tập kiểm tra tách riêng, tập này không tham gia chọn mô
+  hình hay chọn đặc trưng. Em đã loại destination\_port và khử trùng lặp ở mức
+  đặc trưng trước khi chia tập, nên test không chứa luồng đã thấy khi train. RF
+  giới hạn độ sâu 15, siêu tham số chọn bằng kiểm định chéo. Giảm còn 30 đặc
+  trưng làm mô hình đơn giản hơn, và kiểm định TOST cho thấy tương đương cấu
+  hình đầy đủ (p = 3,9e-6). Tuy vậy em thừa nhận con số phản ánh độ dễ của
+  CICIDS2017: kiểm tra chéo sang CSE-CIC-IDS2018, AUC-PR giảm từ 0,9997 xuống
+  0,48. Mô hình tổng quát tốt trong cùng phân phối nhưng không chuyển được sang
+  mạng khác; đó là dịch chuyển phân phối (khác phiên bản CICFlowMeter, hạ tầng,
+  loại tấn công). Huấn luyện lại với 1\% nhãn của miền đích đưa F1 lên 0,92 và
+  0,99.}
+\end{frame}
+
 \end{document}
