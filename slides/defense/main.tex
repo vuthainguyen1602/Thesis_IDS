@@ -1016,9 +1016,9 @@
 \end{frame}
 
 \begin{frame}[label=bk-memory]{Dự phòng --- Dữ liệu lớn chạy thế nào trên Jetson 8\,GB?}
-  \centering\small
+  \centering\footnotesize
   \key{Không nạp toàn bộ dữ liệu vào RAM.}
-  \vspace{0.6em}
+  \vspace{0.2em}
 
   \fitwidth{%
   \begin{tabular}{ll}
@@ -1031,11 +1031,15 @@
     Spill xuống đĩa + 8\,GB swap NVMe & Không tràn bộ nhớ lúc cao điểm \\
     Suy luận: micro-batch từ Kafka & Bộ nhớ theo kích thước lô, không theo cả bộ \\
     CSE-CIC-IDS2018 (16 triệu luồng) & Mẫu phân tầng 20\% \\
+    \midrule[\heavyrulewidth]
+    \key{Mở rộng}: thêm worker trỏ về master & Spark tự chia phân vùng cho nút mới, \key{không đổi mã} \\
+    Thêm consumer cùng nhóm Kafka & Kafka tự chia lại partition chủ đề \\
     \bottomrule
   \end{tabular}}
-  \vspace{0.6em}
+  \vspace{0.2em}
 
-  Giới hạn: \bad{minh chứng khái niệm}, vài triệu luồng, chưa ở mức terabyte.
+  Đo được: cụm Spark 2 nút \good{$\geq$8,7} luồng/s so với 1 nút + cổng lọc 2,0.\\
+  Giới hạn: \bad{minh chứng khái niệm}, mới đo tới 2 nút, chưa ở mức terabyte.
   \note{Dạ, dữ liệu không nạp toàn bộ vào RAM. Tiền xử lý CSV sang Parquet chạy
   trên máy chủ. Trên Jetson, Spark đọc Parquet theo cột và xử lý theo từng phân
   vùng; mỗi executor chỉ dùng 3\,GB, thiếu RAM thì ghi tạm xuống đĩa, và mỗi
@@ -1045,8 +1049,17 @@
   Mô hình rất nhỏ: RF khoảng 3,7\,MB. CSE-CIC-IDS2018 khoảng 16 triệu luồng
   ($\sim$6\,GB) quá lớn so với 8\,GB nên dùng mẫu 20\% phân tầng (còn 2,39 triệu
   sau khử trùng lặp). Chủ động nhận giới hạn: đây là minh chứng khái niệm với
-  vài triệu luồng, chưa phải dữ liệu cỡ terabyte; ưu điểm của Spark là mở rộng
-  bằng cách thêm nút mà không đổi mã nguồn.}
+  vài triệu luồng, chưa phải dữ liệu cỡ terabyte.
+  Về mở rộng: Spark standalone cho thêm worker chỉ bằng cách chạy
+  start-worker trỏ về địa chỉ master (cấu hình trong spark\_cluster.env); master
+  tự nhận nút mới và chia phân vùng, tác vụ cho nó, mã PySpark giữ nguyên. Dữ
+  liệu nhiều gấp đôi thì thêm nút hoặc tăng số phân vùng, mỗi phân vùng vẫn vừa
+  RAM. Phía suy luận, thêm một tiến trình vào cùng consumer group thì Kafka tự
+  chia lại partition. Số đo trên 2 Jetson: chế độ cụm Spark đạt ít nhất 8,7
+  luồng/giây, độ trễ p95 5,2 giây, so với 2,0 luồng/giây của một nút có cổng
+  lọc. Nói rõ: mới đo tới 2 nút; chế độ horizontal (mỗi nút chạy pipeline riêng)
+  chỉ tăng từ 2,5 lên 3,3 luồng/giây, nên mở rộng không tự động tuyến tính, tùy
+  cách chia việc. Đo trên nhiều nút hơn là hướng tiếp theo.}
 \end{frame}
 
 \begin{frame}[label=bk-overfit]{Dự phòng --- F1 0,997 với SHAP Top-30 có phải overfitting?}
