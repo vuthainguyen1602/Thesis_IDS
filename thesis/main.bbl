@@ -2101,6 +2101,7 @@
       \strng{authornamehash}{ce884cc144616c39e723a8fe2eb3c879}
       \strng{authorfullhash}{ce884cc144616c39e723a8fe2eb3c879}
       \strng{authorfullhashraw}{ce884cc144616c39e723a8fe2eb3c879}
+      \field{extraname}{1}
       \field{sortinit}{3}
       \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
@@ -2684,6 +2685,69 @@
       \field{pages}{4768\bibrangedash 4777}
       \range{pages}{10}
     \endentry
+    \entry{friedman2002stochastic}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=ce884cc144616c39e723a8fe2eb3c879}{%
+           family={Friedman},
+           familyi={F\bibinitperiod},
+           given={Jerome\bibnamedelima H.},
+           giveni={J\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+      }
+      \strng{namehash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{fullhash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{fullhashraw}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{bibnamehash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{authorbibnamehash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{authornamehash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{authorfullhash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{authorfullhashraw}{ce884cc144616c39e723a8fe2eb3c879}
+      \field{extraname}{2}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computational Statistics \& Data Analysis}
+      \field{number}{4}
+      \field{title}{Stochastic gradient boosting}
+      \field{volume}{38}
+      \field{year}{2002}
+      \field{pages}{367\bibrangedash 378}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1016/S0167-9473(01)00065-2
+      \endverb
+    \endentry
+    \entry{hewapathirana2025twostage}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=9337759fce783f7ff0acbf0c800fc1ce}{%
+           family={Hewapathirana},
+           familyi={H\bibinitperiod},
+           given={Isuru\bibnamedelima Udayangani},
+           giveni={I\bibinitperiod\bibinitdelim U\bibinitperiod}}}%
+      }
+      \strng{namehash}{9337759fce783f7ff0acbf0c800fc1ce}
+      \strng{fullhash}{9337759fce783f7ff0acbf0c800fc1ce}
+      \strng{fullhashraw}{9337759fce783f7ff0acbf0c800fc1ce}
+      \strng{bibnamehash}{9337759fce783f7ff0acbf0c800fc1ce}
+      \strng{authorbibnamehash}{9337759fce783f7ff0acbf0c800fc1ce}
+      \strng{authornamehash}{9337759fce783f7ff0acbf0c800fc1ce}
+      \strng{authorfullhash}{9337759fce783f7ff0acbf0c800fc1ce}
+      \strng{authorfullhashraw}{9337759fce783f7ff0acbf0c800fc1ce}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Knowledge}
+      \field{number}{1}
+      \field{title}{A Comparative Study of Two-Stage Intrusion Detection Using Modern Machine Learning Approaches on the {CSE-CIC-IDS2018} Dataset}
+      \field{volume}{5}
+      \field{year}{2025}
+      \field{pages}{6}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.3390/knowledge5010006
+      \endverb
+    \endentry
     \entry{engelen2021troubleshooting}{inproceedings}{}{}
       \name{author}{3}{}{%
         {{hash=96eadf01b764576c2d551a8ff008f008}{%
@@ -2818,8 +2882,8 @@
       \strng{authornamehash}{94c93863b2712657a112fa78b4016316}
       \strng{authorfullhash}{68056b2192c9cb0813bebdf76d1291a1}
       \strng{authorfullhashraw}{68056b2192c9cb0813bebdf76d1291a1}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Journal of Information Security and Applications}
@@ -2858,8 +2922,8 @@
       \strng{authornamehash}{2f4118a4bf1111aefc6da3f38df55328}
       \strng{authorfullhash}{690f27d803abbab36a529592c0ddb6b8}
       \strng{authorfullhashraw}{690f27d803abbab36a529592c0ddb6b8}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{IEEE Access}
@@ -2901,8 +2965,8 @@
       \strng{authornamehash}{11a05a14e3e628bcec90fc12a3f19eb3}
       \strng{authorfullhash}{46a973cca1e2d54d8927de6baee5c94b}
       \strng{authorfullhashraw}{46a973cca1e2d54d8927de6baee5c94b}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Big Data Research}
@@ -2942,8 +3006,8 @@
       \strng{authorfullhash}{cc5e7b91e6d7d6755b98fa45c0ac9de5}
       \strng{authorfullhashraw}{cc5e7b91e6d7d6755b98fa45c0ac9de5}
       \field{extraname}{2}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the 30th AAAI Conference on Artificial Intelligence (AAAI)}
