@@ -60,7 +60,7 @@ Số lượng bản ghi (CSV)           & Hơn 2{,}8 triệu bản ghi \\
 Thời gian thu thập               & 03/07/2017 -- 07/07/2017 \\
 Loại tấn công mô phỏng           & DoS, DDoS, PortScan, Brute-force, Infiltration, Botnet, ... \\
 Số loại nhãn                     & 15 (1 nhãn bình thường + 14 loại tấn công) \\
-Định dạng dữ liệu                & CSV \\
+Định dạng dữ liệu                & CSV, bản MachineLearningCSV (8 tệp \texttt{*.pcap\_ISCX.csv}, 78 cột đặc trưng số và 1 cột nhãn) \\
 Mục đích                         & Phát hiện xâm nhập mạng trong môi trường thực tế giả lập \\
 Nguồn dữ liệu                    & \cite{sharafaldin2018toward} \\
 \bottomrule
@@ -101,11 +101,41 @@ Việc tiền xử lý dữ liệu nhằm loại bỏ nhiễu, giá trị ngoạ
 
 Bên cạnh đó, luận văn áp dụng hai bước \emph{loại trừ rò rỉ dữ liệu} ngay trong giai đoạn tiền xử lý, trước khi phân chia tập, để kết quả đánh giá phản ánh đúng hiệu năng mô hình. Rò rỉ dữ liệu thuộc nhóm cạm bẫy ``data snooping'', một trong hai cạm bẫy phổ biến nhất của học máy trong an ninh (có mặt ít nhất một phần ở 73\% số bài được khảo sát)~\cite{arp2022dosdonts}.
 
-\textbf{Bước một: loại đặc trưng rò rỉ nhãn.} Cột \texttt{destination\_port} (và \texttt{source\_port} nếu có) bị loại. Trong CICIDS2017, mỗi loại tấn công được sinh nhằm vào những cổng dịch vụ cố định, nên cổng đích gần như mã hóa trực tiếp nhãn. Mô hình khi đó ``ghi nhớ'' ánh xạ cổng--nhãn thay vì học hành vi luồng. Cột \texttt{protocol} cũng bị loại với lý do tương tự: đây là biến phân loại có ít mức giá trị, tương quan mạnh với cổng dịch vụ, nên mang cùng nguy cơ trở thành ``lối tắt'' định danh dịch vụ thay vì hành vi.
+\textbf{Bước một: loại đặc trưng rò rỉ nhãn.} Cột \texttt{destination\_port} bị loại. Trong CICIDS2017, mỗi loại tấn công được sinh nhằm vào những cổng dịch vụ cố định, nên cổng đích gần như mã hóa trực tiếp nhãn. Mô hình khi đó ``ghi nhớ'' ánh xạ cổng--nhãn thay vì học hành vi luồng. Bản MachineLearningCSV mà luận văn sử dụng chỉ có cột cổng đích, không có cổng nguồn, \texttt{protocol}, địa chỉ IP, \texttt{Flow ID} hay \texttt{Timestamp} (các cột này chỉ có trong bản GeneratedLabelledFlows). Danh sách loại trừ ở Thuật toán~\ref{data_preparation_ag} vẫn liệt kê \texttt{source\_port} và \texttt{protocol} để cùng quy trình áp dụng được cho bộ dữ liệu có các cột đó, như CSE-CIC-IDS2018 (có cột \texttt{Protocol}): \texttt{protocol} là biến phân loại có ít mức giá trị, tương quan mạnh với cổng dịch vụ, nên mang cùng nguy cơ trở thành ``lối tắt'' định danh dịch vụ thay vì hành vi. Với CICIDS2017, bước này chỉ loại đúng một cột là \texttt{destination\_port}.
 
 \textbf{Bước hai: loại bỏ trùng lặp ở mức đặc trưng.} Các luồng được gom nhóm theo toàn bộ vector đặc trưng. Nhóm có nhãn nhất quán được giữ lại đúng một đại diện. Nhóm trùng đặc trưng nhưng mâu thuẫn nhãn (cùng vector đặc trưng, nhãn vừa Benign vừa Attack) bị loại toàn bộ, vì không thể xác định nhãn đúng. Hiện tượng này phù hợp với các lỗi gán nhãn đã được ghi nhận trên CICIDS2017, trong đó một số luồng tấn công bị gán nhãn sai~\cite{lanvin2023errors}. Có 270 nhóm như vậy, gồm 44.260 hàng. Cách xử lý này tất định: nếu giữ lại một hàng tùy ý thì kết quả phụ thuộc cách phân mảnh dữ liệu và không tái lập được giữa các lần chạy. Bước này tránh việc cùng một mẫu xuất hiện ở cả tập huấn luyện lẫn tập kiểm tra khi phân chia ngẫu nhiên.
 
-Bước loại bỏ trùng lặp làm thay đổi phân bố lớp: các luồng benign trùng lặp nhiều hơn nên bị loại nhiều hơn, khiến tỷ lệ benign/attack sau xử lý khác tỷ lệ ban đầu. Vì vậy phân bố lớp trước và sau khi loại trùng lặp được báo cáo tường minh. Toàn bộ quá trình tiền xử lý CICIDS2017 được trình bày ở Thuật toán~\ref{data_preparation_ag}.
+Bước loại bỏ trùng lặp làm thay đổi phân bố lớp: các luồng benign trùng lặp nhiều hơn nên bị loại nhiều hơn, khiến tỷ lệ benign/attack sau xử lý khác tỷ lệ ban đầu. Số luồng giảm từ 2.520.798 (sau khi loại bản ghi trùng hoàn toàn và bản ghi thiếu) xuống 2.232.624, trong đó 243.914 hàng là luồng trùng đặc trưng nhãn nhất quán và 44.260 hàng thuộc 270 nhóm mâu thuẫn nhãn. Bảng~\ref{tab:label_dist} trình bày phân bố nhãn của dữ liệu sau xử lý, tức dữ liệu mà mọi thí nghiệm sử dụng, trên tập huấn luyện và tập kiểm tra. Dữ liệu mất cân bằng mạnh: Benign chiếm 84{,}94\%, ba lớp DoS Hulk, DDoS và DoS GoldenEye chiếm 13{,}93\%, còn mười một lớp tấn công còn lại cộng lại chỉ khoảng 1{,}13\%. Bốn lớp Web Attack -- Sql Injection, Infiltration, Heartbleed và Web Attack -- XSS có ít hơn 700 luồng, nên kết quả đa lớp trên các lớp này (Mục~\ref{sec:multiclass}) có độ bất định lớn. PortScan chỉ còn 1.850 luồng vì phần lớn luồng quét cổng trùng lặp nhau và bị loại ở các bước loại trùng lặp.
+
+\begin{table}[htbp]
+\centering
+\caption[Phân bố nhãn của CICIDS2017 sau tiền xử lý]{Phân bố nhãn của CICIDS2017 sau tiền xử lý và loại trùng lặp mức đặc trưng, theo tập huấn luyện/kiểm tra (80/20, \texttt{seed}=42)}
+\label{tab:label_dist}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Nhãn} & \textbf{Huấn luyện} & \textbf{Kiểm tra} & \textbf{Tổng} & \textbf{Tỷ lệ (\%)} \\ \midrule
+BENIGN & 1.516.283 & 380.119 & 1.896.402 & 84{,}94 \\
+DoS Hulk & 138.266 & 34.446 & 172.712 & 7{,}74 \\
+DDoS & 102.317 & 25.694 & 128.011 & 5{,}73 \\
+DoS GoldenEye & 8.266 & 2.020 & 10.286 & 0{,}46 \\
+FTP-Patator & 4.784 & 1.147 & 5.931 & 0{,}27 \\
+DoS slowloris & 4.315 & 1.068 & 5.383 & 0{,}24 \\
+DoS Slowhttptest & 4.205 & 1.023 & 5.228 & 0{,}23 \\
+SSH-Patator & 2.577 & 642 & 3.219 & 0{,}14 \\
+PortScan & 1.467 & 383 & 1.850 & 0{,}08 \\
+Web Attack -- Brute Force & 1.159 & 311 & 1.470 & 0{,}07 \\
+Bot & 1.122 & 290 & 1.412 & 0{,}06 \\
+Web Attack -- XSS & 541 & 111 & 652 & 0{,}03 \\
+Infiltration & 24 & 12 & 36 & 0{,}00 \\
+Web Attack -- Sql Injection & 15 & 6 & 21 & 0{,}00 \\
+Heartbleed & 8 & 3 & 11 & 0{,}00 \\
+\midrule
+\textbf{Benign} & 1.516.283 & 380.119 & 1.896.402 & 84{,}94 \\
+\textbf{Attack (14 lớp)} & 269.066 & 67.156 & 336.222 & 15{,}06 \\
+\textbf{Tổng} & 1.785.349 & 447.275 & 2.232.624 & 100{,}00 \\ \bottomrule
+\end{tabular*}
+\end{table} Toàn bộ quá trình tiền xử lý CICIDS2017 được trình bày ở Thuật toán~\ref{data_preparation_ag}.
 
 \begin{algorithm}[htbp]
 \caption{Tiền xử lý dữ liệu CICIDS2017}
@@ -166,7 +196,7 @@ Tập dữ liệu CICIDS2017 được chia ngẫu nhiên (random split) theo t�
 Ba biện pháp bảo đảm thông tin của tập kiểm tra không lọt vào quá trình huấn luyện:
 \begin{itemize}
     \item \textbf{Biến đổi đặc trưng}: \texttt{StandardScaler}, \ac{pca} và việc xếp hạng đặc trưng (RF Importance, \ac{shap}) đều được fit chỉ trên tập huấn luyện $D_{\text{train}}$ rồi transform lên tập kiểm tra.
-    \item \textbf{Chọn mô hình}: việc chọn Top-3 mô hình thành phần cho các ensemble, chọn mô hình đại diện mỗi phương pháp và chọn cặp phương pháp đưa vào kiểm định thống kê (Chương~\ref{c:thucnghiemdanhgia}) đều thực hiện trên một tập kiểm định (validation) tách từ tập huấn luyện theo tỷ lệ 80/20 (\texttt{seed}=42). Các mô hình cơ sở được huấn luyện trên phần còn lại.
+    \item \textbf{Chọn mô hình}: việc chọn Top-3 mô hình thành phần cho các mô hình học tổ hợp, chọn mô hình đại diện mỗi phương pháp và chọn cặp phương pháp đưa vào kiểm định thống kê (Chương~\ref{c:thucnghiemdanhgia}) đều thực hiện trên một tập kiểm định (validation) tách từ tập huấn luyện theo tỷ lệ 80/20 (\texttt{seed}=42). Các mô hình cơ sở được huấn luyện trên phần còn lại.
     \item \textbf{Chọn ngưỡng}: ngưỡng của cổng lọc bất thường (Chương~4) chỉ được chọn trên 10\% lưu lượng benign tách từ tập huấn luyện (\texttt{seed}=42).
 \end{itemize}
 
@@ -205,7 +235,7 @@ Toàn bộ quy trình phân chia được minh họa ở Hình~\ref{fig:data_spl
 
 \section{Lựa chọn đặc trưng và giảm chiều dữ liệu}
 
-Trong quá trình tiền xử lý dữ liệu cho bài toán phát hiện xâm nhập mạng, lựa chọn đặc trưng bao gồm \textbf{chọn đặc trưng} và \textbf{trích xuất đặc trưng} là một bước quan trọng nhằm giảm chiều dữ liệu, loại bỏ những đặc trưng không cần thiết, và cải thiện hiệu năng của mô hình học máy \cite{guyon2003introduction}. Dữ liệu số được gom vào vector đặc trưng bằng \texttt{VectorAssembler} (khoảng 78 đặc trưng số trước khi loại cổng, chính xác là 77 đặc trưng sau khi loại \texttt{destination\_port}/\texttt{source\_port}) và được chuẩn hóa bằng \texttt{StandardScaler} (chuẩn hóa Z-score). Ba phương pháp được sử dụng trong luận văn là \textit{\ac{rf}}, \ac{shap} và \ac{pca}.
+Trong quá trình tiền xử lý dữ liệu cho bài toán phát hiện xâm nhập mạng, lựa chọn đặc trưng bao gồm \textbf{chọn đặc trưng} và \textbf{trích xuất đặc trưng} là một bước quan trọng nhằm giảm chiều dữ liệu, loại bỏ những đặc trưng không cần thiết, và cải thiện hiệu năng của mô hình học máy \cite{guyon2003introduction}. Dữ liệu số được gom vào vector đặc trưng bằng \texttt{VectorAssembler} (78 đặc trưng số của bản MachineLearningCSV, còn 77 đặc trưng sau khi loại \texttt{destination\_port}; danh sách đầy đủ 77 đặc trưng và 30 đặc trưng SHAP Top-30 ở Phụ lục~\ref{app:features}) và được chuẩn hóa bằng \texttt{StandardScaler} (chuẩn hóa Z-score). Ba phương pháp được sử dụng trong luận văn là \textit{\ac{rf}}, \ac{shap} và \ac{pca}.
 
 \begin{enumerate}[label=\alph*)]
     \item \textbf{Principal Component Analysis (\ac{pca})}: Là phương pháp giảm chiều dữ liệu không giám sát, nhằm biến đổi tập đặc trưng ban đầu thành một tập các thành phần chính (principal components) mới không tương quan tuyến tính với nhau và giữ lại phần lớn phương sai của dữ liệu. \ac{pca} thực hiện bằng cách tính ma trận hiệp phương sai và tìm các vector riêng (eigenvectors) tương ứng với các giá trị riêng (eigenvalues). Các thành phần chính được xác định bằng cách giải bài toán:
@@ -293,7 +323,7 @@ XGBoost                         & Gradient Boosting tối ưu            & Regul
 \noindent \textbf{Xử lý mất cân bằng lớp.} Do tỷ lệ Benign/Attack lệch nhau đáng kể, sáu mô hình MLlib (Decision Tree, Logistic Regression, Linear SVC, Random Forest, GBT, Naive Bayes) được huấn luyện với trọng số lớp (\texttt{weightCol}) đặt theo tỷ lệ nghịch của tần suất lớp benign/attack. XGBoost dùng tham số \texttt{scale\_pos\_weight} với vai trò tương đương. Riêng MLP là ngoại lệ không áp trọng số lớp do API \texttt{MultilayerPerceptronClassifier} của Spark MLlib không hỗ trợ \texttt{weightCol}.
 
 \noindent Sau khi huấn luyện, tám mô hình được xếp hạng theo chiều giảm dần của F1-Score
-trên tập kiểm định (validation, tách từ tập huấn luyện, xem mục Phân chia tập dữ liệu) để xác định top-3 mô hình tốt nhất phục vụ bước kết hợp ensemble tiếp theo. Tập kiểm tra hoàn toàn không được sử dụng ở bước chọn mô hình này nhằm tránh rò rỉ chọn lọc (selection leakage).
+trên tập kiểm định (validation, tách từ tập huấn luyện, xem mục Phân chia tập dữ liệu) để xác định top-3 mô hình tốt nhất phục vụ bước học tổ hợp tiếp theo. Tập kiểm tra hoàn toàn không được sử dụng ở bước chọn mô hình này nhằm tránh rò rỉ chọn lọc (selection leakage).
 
 \pagebreak
 \subsection{Các phương pháp Ensemble Learning}
@@ -315,7 +345,7 @@ Soft Voting                     & Trung bình xác suất Top-3 mô hình theo F
 \end{table}
 
 \subsection*{a) Áp dụng Voting}
-Sau khi hoàn tất giai đoạn huấn luyện đơn mô hình, luận văn tiến hành xây dựng mô hình ensemble dựa trên kỹ thuật Voting để nâng cao độ chính xác và tính ổn định của hệ thống phân loại. Hai phương pháp tổ hợp được sử dụng được tóm tắt trong Bảng~\ref{tab:ensemble}. Cụ thể, ba mô hình phân loại nhị phân có chỉ số F1-Score cao nhất ở giai đoạn trước sẽ được lựa chọn để tham gia vào quá trình ensemble.
+Sau khi hoàn tất giai đoạn huấn luyện đơn mô hình, luận văn tiến hành xây dựng mô hình học tổ hợp dựa trên kỹ thuật Voting để nâng cao độ chính xác và tính ổn định của hệ thống phân loại. Hai phương pháp tổ hợp được sử dụng được tóm tắt trong Bảng~\ref{tab:ensemble}. Cụ thể, ba mô hình phân loại nhị phân có chỉ số F1-Score cao nhất ở giai đoạn trước sẽ được lựa chọn để tham gia vào quá trình ensemble.
 
 Mỗi mô hình trong tập được chọn sẽ đưa ra dự đoán độc lập cho từng mẫu trong tập kiểm tra. Các dự đoán này sau đó được tổng hợp thông qua cơ chế bầu chọn. Trong trường hợp Soft Voting, xác suất dự đoán lớp \textit{Attack} của các mô hình thành phần được lấy trung bình. Mẫu được gán nhãn \textit{Attack} nếu xác suất trung bình đạt từ $0{,}5$ trở lên, ngược lại được gán nhãn \textit{Benign}.
 
@@ -365,11 +395,11 @@ Việc áp dụng kỹ thuật Voting cho phép khai thác sự đa dạng giữ
 \pagebreak
  
 \subsection*{b) Áp dụng Bagging}
-Để áp dụng kỹ thuật học tổ hợp Bagging, luận văn đề xuất xây dựng một mô hình ensemble lai (Hybrid Bagging Ensemble) dựa trên các mô hình cơ sở có hiệu năng cao nhất (đã huấn luyện và xếp hạng ở bước trước). Cụ thể, thay vì chỉ sử dụng một mô hình đơn lẻ, quy trình bắt đầu bằng việc huấn luyện và đánh giá $K$ thuật toán học cơ sở trên tập dữ liệu huấn luyện $D$. Hiệu năng của từng mô hình được đo lường thông qua chỉ số F1-Score, từ đó lựa chọn ba mô hình có kết quả tốt nhất để đưa vào giai đoạn kết hợp.
+Để áp dụng kỹ thuật học tổ hợp Bagging, luận văn đề xuất xây dựng một mô hình học tổ hợp lai (Hybrid Bagging Ensemble) dựa trên các mô hình cơ sở có hiệu năng cao nhất (đã huấn luyện và xếp hạng ở bước trước). Cụ thể, thay vì chỉ sử dụng một mô hình đơn lẻ, quy trình bắt đầu bằng việc huấn luyện và đánh giá $K$ thuật toán học cơ sở trên tập dữ liệu huấn luyện $D$. Hiệu năng của từng mô hình được đo lường thông qua chỉ số F1-Score, từ đó lựa chọn ba mô hình có kết quả tốt nhất để đưa vào giai đoạn kết hợp.
 
-Sau khi xác định Top-3 mô hình, phương pháp Bagging được áp dụng theo phân bổ số bản sao $(3,2,2)$. Đối với mỗi mô hình trong ba mô hình được chọn, nhiều tập dữ liệu bootstrap được tạo ra bằng cách lấy mẫu ngẫu nhiên có hoàn lại từ tập huấn luyện ban đầu. Trên mỗi tập bootstrap này, một bản sao của mô hình tương ứng được huấn luyện độc lập, tạo thành các \textit{bộ học cơ sở (base learners)} trong ensemble. Mỗi base learner được gán trọng số tỷ lệ với F1-Score của mô hình gốc nhằm phản ánh mức độ tin cậy tương đối của nó trong quá trình tổng hợp. Việc phân bổ bất đối xứng $(3,2,2)$, tức cấp nhiều bản sao bootstrap hơn cho mô hình hạng cao, là một lựa chọn thiết kế thực nghiệm nhằm thiên ensemble về phía các bộ học mạnh hơn trong khi vẫn giữ tính đa dạng từ ba thuật toán khác loại. Đây là một heuristic, không phải kết quả của tối ưu hóa lý thuyết, và các tỷ lệ khác (chẳng hạn $3$-$3$-$3$) có thể được khảo sát trong nghiên cứu tiếp theo.
+Sau khi xác định Top-3 mô hình, phương pháp Bagging được áp dụng theo phân bổ số bản sao $(3,2,2)$. Đối với mỗi mô hình trong ba mô hình được chọn, nhiều tập dữ liệu bootstrap được tạo ra bằng cách lấy mẫu ngẫu nhiên có hoàn lại từ tập huấn luyện ban đầu. Trên mỗi tập bootstrap này, một bản sao của mô hình tương ứng được huấn luyện độc lập, tạo thành các \textit{bộ học cơ sở (base learners)} trong mô hình tổ hợp. Mỗi base learner được gán trọng số tỷ lệ với F1-Score của mô hình gốc nhằm phản ánh mức độ tin cậy tương đối của nó trong quá trình tổng hợp. Việc phân bổ bất đối xứng $(3,2,2)$, tức cấp nhiều bản sao bootstrap hơn cho mô hình hạng cao, là một lựa chọn thiết kế thực nghiệm nhằm thiên mô hình tổ hợp về phía các bộ học mạnh hơn trong khi vẫn giữ tính đa dạng từ ba thuật toán khác loại. Đây là một heuristic, không phải kết quả của tối ưu hóa lý thuyết, và các tỷ lệ khác (chẳng hạn $3$-$3$-$3$) có thể được khảo sát trong nghiên cứu tiếp theo.
 
-Trong giai đoạn dự đoán, toàn bộ các mô hình trong ensemble đưa ra phân phối xác suất dự đoán cho mẫu đầu vào mới. Kết quả cuối cùng được xác định thông qua cơ chế Soft Voting có trọng số, trong đó xác suất của từng lớp được tính bằng tổng có trọng số của các xác suất thành phần. Nhãn dự đoán cuối cùng được chọn là lớp có xác suất tổng hợp lớn nhất.
+Trong giai đoạn dự đoán, toàn bộ các mô hình thành phần đưa ra phân phối xác suất dự đoán cho mẫu đầu vào mới. Kết quả cuối cùng được xác định thông qua cơ chế Soft Voting có trọng số, trong đó xác suất của từng lớp được tính bằng tổng có trọng số của các xác suất thành phần. Nhãn dự đoán cuối cùng được chọn là lớp có xác suất tổng hợp lớn nhất.
 
 Cách tiếp cận này cho phép giảm phương sai của các mô hình cơ sở nhờ cơ chế lấy mẫu bootstrap, đồng thời duy trì khả năng học biểu diễn của từng thuật toán riêng lẻ. Việc chọn lọc các mô hình có hiệu năng cao nhất trước khi áp dụng Bagging nhằm cân bằng giữa độ chính xác và tính ổn định của hệ thống. Chi tiết quy trình được trình bày trong Thuật toán~\ref{bagging_ag}.
 
@@ -437,32 +467,32 @@ Precision                        & Tỷ lệ cảnh báo đúng trong tổng s�
 Recall                           & Tỷ lệ phát hiện đúng trong tổng số mẫu tấn công thực tế \\
 F1-Score                         & Trung bình điều hòa của Precision và Recall \\
 \ac{auc} -- \ac{roc}             & Diện tích dưới đường cong ROC, đo hiệu năng phân biệt lớp \\
-\ac{auc} -- PR                   & Diện tích dưới đường cong Precision-Recall \\
+\ac{aucpr}                       & Diện tích dưới đường cong Precision-Recall \\
 Chi phí tính toán                & Thời gian huấn luyện, thời gian dự đoán và kích thước mô hình \\
 Khả năng giải thích (\ac{xai})  & Biểu đồ SHAP: summary plot, bar chart và waterfall plot \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Hiệu năng của mô hình được đánh giá thông qua các chỉ số phân loại phổ biến như Accuracy, Precision, Recall và F1-Score, kết hợp với phân tích đường cong AUC (ROC và PR), chi phí tính toán (thời gian huấn luyện và suy luận), cũng như khả năng giải thích của mô hình (ví dụ: biểu đồ tổng quan SHAP). Các tiêu chí đánh giá được tổng hợp trong Bảng~\ref{tab:evaluation}. Để kiểm chứng mô hình phát hiện xâm nhập, tập dữ liệu kiểm tra được sử dụng nhằm đánh giá khả năng tổng quát hóa của mô hình đã huấn luyện, trong đó kết quả dự đoán được đối chiếu với nhãn thực tế và đo lường bằng các thước đo đánh giá. Các chỉ số như \ac{ac}, \ac{pr}, \ac{re}, \ac{fs} được tính toán theo các công thức~\eqref{eq:accuracy}, \eqref{eq:precision}, \eqref{eq:recall} và~\eqref{eq:f1score}. Những kết quả này là cơ sở để so sánh giữa các phương pháp lựa chọn đặc trưng và lựa chọn mô hình phù hợp cho triển khai thực tế.
+Hiệu năng của mô hình được đánh giá thông qua các chỉ số phân loại phổ biến như Accuracy, Precision, Recall và F1-Score, kết hợp với diện tích dưới đường cong ROC (AUC-ROC) và \ac{aucpr}, chi phí tính toán (thời gian huấn luyện và suy luận), cũng như khả năng giải thích của mô hình (ví dụ: biểu đồ tổng quan SHAP). Các tiêu chí đánh giá được tổng hợp trong Bảng~\ref{tab:evaluation}. Để kiểm chứng mô hình phát hiện xâm nhập, tập dữ liệu kiểm tra được sử dụng nhằm đánh giá khả năng tổng quát hóa của mô hình đã huấn luyện, trong đó kết quả dự đoán được đối chiếu với nhãn thực tế và đo lường bằng các thước đo đánh giá. Các chỉ số Accuracy, Precision, Recall và F1-Score được tính toán theo các công thức~\eqref{eq:accuracy}, \eqref{eq:precision}, \eqref{eq:recall} và~\eqref{eq:f1score}. Những kết quả này là cơ sở để so sánh giữa các phương pháp lựa chọn đặc trưng và lựa chọn mô hình phù hợp cho triển khai thực tế.
 
 \begin{equation}
-\text{Accuracy (\ac{ac})} = \frac{TP + TN}{TP + TN + FP + FN}
+\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
 \label{eq:accuracy}
 \end{equation}
 
 \begin{equation}
-\text{Precision (\ac{pr})} = \frac{TP}{TP + FP}
+\text{Precision} = \frac{TP}{TP + FP}
 \label{eq:precision}
 \end{equation}
 
 \begin{equation}
-\text{Recall (\ac{re})} = \frac{TP}{TP + FN}
+\text{Recall} = \frac{TP}{TP + FN}
 \label{eq:recall}
 \end{equation}
 
 \begin{equation}
-\text{F1-Score (\ac{fs})} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+\text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
 \label{eq:f1score}
 \end{equation}
 
@@ -487,8 +517,9 @@ Trong đó, TP (True Positive) là số lượng lưu lượng mạng hoặc phi
 
 \clearpage
 \section{Tối ưu hóa siêu tham số và huấn luyện mô hình}
+\label{sec:tuning}
 
-Trong quá trình xây dựng mô hình học máy, việc lựa chọn các siêu tham số (hyperparameters) phù hợp là một yếu tố quan trọng ảnh hưởng đến hiệu năng của mô hình. Để tối ưu hóa các siêu tham số này, phương pháp \textbf{Tìm kiếm theo lưới} (\ac{gs}) kết hợp với \textbf{\ac{cv}} đã được sử dụng trong môi trường phân tán của Apache Spark. Các mô hình phân loại được huấn luyện và so sánh gồm: Decision Tree, Logistic Regression, Linear SVC, Naive Bayes, Random Forest, GBT, XGBoost và MLP, sau đó xếp hạng theo F1-Score để chọn Top-3 mô hình cho các phương pháp ensemble.
+Trong quá trình xây dựng mô hình học máy, việc lựa chọn các siêu tham số (hyperparameters) phù hợp là một yếu tố quan trọng ảnh hưởng đến hiệu năng của mô hình. Để tối ưu hóa các siêu tham số này, phương pháp \textbf{Tìm kiếm theo lưới} (\ac{gs}) kết hợp với \textbf{\ac{cv}} đã được sử dụng trong môi trường phân tán của Apache Spark. Luận văn tách bạch hai bước. Thứ nhất, tám mô hình (Decision Tree, Logistic Regression, Linear SVC, Naive Bayes, Random Forest, GBT, XGBoost và MLP) được huấn luyện với bộ tham số cố định (Bảng~\ref{tab:model_parameters}) và xếp hạng theo F1-Score trên tập kiểm định (validation) để chọn Top-3 mô hình cho các phương pháp học tổ hợp; bước này không dùng Grid Search. Thứ hai, ở Kịch bản 3, Grid Search kết hợp kiểm định chéo chỉ được áp dụng cho bốn mô hình Spark ML gốc (Random Forest, Decision Tree, \ac{gbt}, Logistic Regression) trên cấu hình Baseline 77 đặc trưng. Bốn mô hình còn lại (\ac{xgb}, MLP, \ac{svm}, \ac{nb}) giữ bộ tham số cố định.
 
 \begin{itemize}
     \item \textbf{\ac{gs}}: Là phương pháp thử nghiệm tất cả các tổ hợp có thể của các siêu tham số được định nghĩa trước. Ví dụ, với một mô hình Random Forest, các tham số có thể bao gồm số lượng cây (\texttt{numTrees}), độ sâu tối đa (\texttt{maxDepth}), và chiến lược chọn tập con đặc trưng tại mỗi nút (\texttt{featureSubsetStrategy}). Spark MLlib hỗ trợ đối tượng \texttt{ParamGridBuilder} để xây dựng lưới các tham số.
@@ -501,12 +532,29 @@ Quy trình tối ưu hóa được thực hiện như sau:
 \begin{enumerate}
     \item Xây dựng pipeline gồm các bước tiền xử lý dữ liệu (ví dụ: chuẩn hóa, biến đổi đặc trưng) và mô hình học máy.
     \item Sử dụng \texttt{ParamGridBuilder} để định nghĩa tập lưới các siêu tham số cần tìm kiếm.
-    \item Khởi tạo \texttt{CrossValidator} với pipeline, lưới các tham số, và bộ đánh giá hiệu năng (ví dụ: \texttt{BinaryClassificationEvaluator}).
-    \item Huấn luyện mô hình bằng cách gọi phương thức \texttt{fit()} của \texttt{CrossValidator} trên tập dữ liệu huấn luyện.
-    \item Chọn mô hình tốt nhất dựa trên điểm đánh giá trung bình trên các fold.
+    \item Khởi tạo \texttt{CrossValidator} với pipeline, lưới các tham số, kiểm định chéo 3-fold và bộ đánh giá \texttt{BinaryClassificationEvaluator} với tiêu chí AUC-PR (\texttt{areaUnderPR}).
+    \item Huấn luyện bằng phương thức \texttt{fit()} của \texttt{CrossValidator} trên toàn bộ tập huấn luyện. Tập kiểm tra không tham gia bước này.
+    \item Chọn tổ hợp có AUC-PR trung bình trên 3 fold cao nhất, huấn luyện lại mô hình với tổ hợp đó trên toàn bộ tập huấn luyện, rồi đánh giá một lần trên tập kiểm tra (Bảng~\ref{tab:exp2_ml_metrics}).
 \end{enumerate}
 
-\textbf{Đoạn mã minh họa cách dùng API của Spark MLlib} (các giá trị trong lưới chỉ để minh họa, còn các mô hình được tinh chỉnh và kết quả tương ứng nằm ở Kịch bản 3, Chương~\ref{c:thucnghiemdanhgia}):
+Lưới tham số của bốn mô hình được tóm tắt trong Bảng~\ref{tab:tuning_grid}.
+
+\begin{table}[htbp]
+\centering
+\caption{Lưới siêu tham số của Grid Search ở Kịch bản 3 (kiểm định chéo 3-fold, tiêu chí AUC-PR)}
+\label{tab:tuning_grid}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Mô hình} & \textbf{Tham số} & \textbf{Giá trị thử} \\ \midrule
+Random Forest & \texttt{numTrees} / \texttt{maxDepth} / \texttt{minInstancesPerNode} & \{200, 300\} / \{15, 20\} / \{1, 5\} \\
+Decision Tree & \texttt{maxDepth} / \texttt{impurity} / \texttt{minInstancesPerNode} & \{15, 20\} / \{gini, entropy\} / \{1, 5\} \\
+\ac{gbt} & \texttt{maxIter} / \texttt{maxDepth} / \texttt{stepSize} & \{100, 150\} / \{6, 8\} / \{0{,}05; 0{,}1\} \\
+Logistic Regression & \texttt{regParam} / \texttt{elasticNetParam} & \{0{,}01; 0{,}1\} / \{0{,}5; 0{,}8\} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Đoạn mã minh họa cách dùng API của Spark MLlib} với lưới của Random Forest (kết quả tương ứng nằm ở Kịch bản 3, Chương~\ref{c:thucnghiemdanhgia}):
 
 \begin{lstlisting}[language=Python]
 from pyspark.ml.classification import RandomForestClassifier
@@ -514,21 +562,22 @@ from pyspark.ml.evaluation import BinaryClassificationEvaluator
 from pyspark.ml.tuning import CrossValidator, ParamGridBuilder
 from pyspark.ml import Pipeline
 
-rf = RandomForestClassifier(labelCol="label", featuresCol="features")
+rf = RandomForestClassifier(labelCol="label_binary", featuresCol="features")
 
 pipeline = Pipeline(stages=[rf])
 
 paramGrid = ParamGridBuilder() \
-    .addGrid(rf.numTrees, [10, 20, 50]) \
-    .addGrid(rf.maxDepth, [5, 10, 15]) \
+    .addGrid(rf.numTrees, [200, 300]) \
+    .addGrid(rf.maxDepth, [15, 20]) \
+    .addGrid(rf.minInstancesPerNode, [1, 5]) \
     .build()
 
-evaluator = BinaryClassificationEvaluator(labelCol="label", metricName="areaUnderPR")
+evaluator = BinaryClassificationEvaluator(labelCol="label_binary", metricName="areaUnderPR")
 
 cv = CrossValidator(estimator=pipeline,
                     estimatorParamMaps=paramGrid,
                     evaluator=evaluator,
-                    numFolds=5)
+                    numFolds=3)
 
 cvModel = cv.fit(trainingData)
 \end{lstlisting}
@@ -539,7 +588,8 @@ Quy trình này bảo đảm chọn được tổ hợp siêu tham số tốt nh
 
 \pagebreak
 \section{Triển khai biên}
-Mô hình tốt nhất sau đánh giá được đóng gói thành \texttt{PipelineModel} và triển khai trên một cụm \emph{hai} thiết bị biên NVIDIA Jetson Orin Nano Super (CPU ARM 64-bit + GPU NVIDIA), tách vai trò: Jetson~\#1 chạy cổng lọc bất thường (autoencoder) để lọc lưu lượng bình thường, Jetson~\#2 chạy bộ phân loại PySpark trên các luồng nghi vấn. Mô hình sau khi huấn luyện trên cụm được chuyển sang thiết bị biên bằng \ac{scp}. Quy trình suy luận thời gian thực theo chuỗi: Kafka Consumer nhận dữ liệu mạng (topic \texttt{ids-network-flow}), cổng lọc bất thường chuyển tiếp luồng nghi vấn sang \texttt{ids-suspicious-flow}, PySpark Streaming (micro-batch) xử lý và trích xuất đặc trưng, kết quả dự đoán ghi vào PostgreSQL phục vụ trực quan hóa trên Grafana và kích hoạt cảnh báo khi phát hiện bất thường. Hệ thống hỗ trợ ba chế độ: tách pipeline (pipeline split), mở rộng theo chiều ngang (horizontal scaling) và cụm Spark (Spark cluster). Thông số phần cứng chi tiết của thiết bị biên được trình bày trong Bảng~\ref{tab:hardware}.
+\label{sec:edge_deploy}
+Mô hình tốt nhất sau đánh giá được đóng gói thành \texttt{PipelineModel} và triển khai trên một cụm \emph{hai} thiết bị biên NVIDIA Jetson Orin Nano Super (CPU ARM 64-bit + GPU NVIDIA), tách vai trò: Jetson~\#1 chạy cổng lọc bất thường (autoencoder) để lọc lưu lượng bình thường, Jetson~\#2 chạy bộ phân loại PySpark trên các luồng nghi vấn. Mô hình sau khi huấn luyện trên cụm được chuyển sang thiết bị biên bằng \ac{scp}. Quy trình suy luận thời gian thực theo chuỗi: Kafka Consumer nhận dữ liệu mạng (topic \texttt{ids-network-flow}), cổng lọc bất thường chuyển tiếp luồng nghi vấn sang \texttt{ids-suspicious-flow}, bộ phân loại trên Jetson~\#2 đọc topic này qua Kafka Consumer, gom luồng thành lô nhỏ có giới hạn thời gian (tối đa 20 luồng hoặc 1\,giây, tùy điều kiện nào đến trước), dựng Spark DataFrame cho từng lô và gọi \texttt{PipelineModel.transform}, kết quả dự đoán ghi vào PostgreSQL phục vụ trực quan hóa trên Grafana và kích hoạt cảnh báo khi phát hiện bất thường. Hệ thống hỗ trợ ba chế độ: tách pipeline (pipeline split), mở rộng theo chiều ngang (horizontal scaling) và cụm Spark (Spark cluster). Thông số phần cứng chi tiết của thiết bị biên được trình bày trong Bảng~\ref{tab:hardware}.
 
 \begin{table}[htbp]
 \centering
