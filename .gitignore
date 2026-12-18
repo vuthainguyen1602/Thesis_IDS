@@ -88,6 +88,7 @@ cluster/spark_cluster.env
 !results/ml_00_prepare/
 results/ml_00_prepare/*
 !results/ml_00_prepare/*.json
+!results/ml_00_prepare/*.csv
 !results/ml_01_baseline/
 results/ml_01_baseline/*
 !results/ml_01_baseline/*.csv

@@ -1,0 +1,16 @@
+class,train,test,total,binary,pct_total
+BENIGN,1516283,380119,1896402,Benign,84.9405
+DoS Hulk,138266,34446,172712,Attack,7.7358
+DDoS,102317,25694,128011,Attack,5.7337
+DoS GoldenEye,8266,2020,10286,Attack,0.4607
+FTP-Patator,4784,1147,5931,Attack,0.2657
+DoS slowloris,4315,1068,5383,Attack,0.2411
+DoS Slowhttptest,4205,1023,5228,Attack,0.2342
+SSH-Patator,2577,642,3219,Attack,0.1442
+PortScan,1467,383,1850,Attack,0.0829
+Web Attack - Brute Force,1159,311,1470,Attack,0.0658
+Bot,1122,290,1412,Attack,0.0632
+Web Attack - XSS,541,111,652,Attack,0.0292
+Infiltration,24,12,36,Attack,0.0016
+Web Attack - Sql Injection,15,6,21,Attack,0.0009
+Heartbleed,8,3,11,Attack,0.0005
