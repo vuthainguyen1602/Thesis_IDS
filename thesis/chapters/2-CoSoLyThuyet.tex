@@ -289,7 +289,7 @@ Một số phương pháp phổ biến của \ac{el} bao gồm:
 \Ensure Mô hình boosting $F_T(x)$
 \State \textbf{Khởi tạo:} $F_0(x) \gets 0$ \Comment{Mô hình khởi đầu có thể là 0 hoặc dự đoán trung bình}
 \For{$t = 1$ to $T$}
-    \State Tính giả-phần-dư (pseudo-residuals) theo gradient âm của hàm mất mát: $r_i^{(t)} = -\left[\dfrac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F = F_{t-1}}$ \Comment{Với mất mát bình phương (hồi quy), rút gọn thành $y_i - F_{t-1}(x_i)$; với phân loại dùng log-loss}
+    \State Tính giả-phần-dư (pseudo-residuals) theo gradient âm của hàm mất mát: $r_i^{(t)} = -\left[\dfrac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F = F_{t-1}}$ \Comment{Với mất mát bình phương (hồi quy), rút gọn thành $y_i - F_{t-1}(x_i)$, với phân loại thì dùng log-loss}
     \State Huấn luyện mô hình yếu $h_t(x)$ trên các giả-phần-dư $r_i^{(t)}$
     \State Cập nhật mô hình: $F_t(x) = F_{t-1}(x) + \eta \cdot h_t(x)$
 \EndFor

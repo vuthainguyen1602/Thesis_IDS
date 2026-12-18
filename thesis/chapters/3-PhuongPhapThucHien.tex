@@ -1,6 +1,6 @@
 
 
-Trong chương này, luận văn sẽ trình bày phương pháp đề xuất để xây dựng mô hình phát hiện xâm nhập dựa trên Apache Spark cho bảo mật mạng \ac{iot}. Quá trình thực hiện bao gồm 6 bước chính, được thể hiện qua Hình~\ref{fig:training_model}: (1) Thu thập dữ liệu và tiền xử lý; (2) Xây dựng đặc trưng và lựa chọn đặc trưng; (3) Huấn luyện mô hình; (4) Đánh giá mô hình; (5) Tối ưu siêu tham số và (6) Triển khai biên thời gian thực. Các bước (1)--(5) được lặp lại tương ứng với từng phương pháp lựa chọn đặc trưng (\ac{rfi}, \ac{shap}, \ac{pca}), sau đó lựa chọn mô hình tốt nhất để triển khai trên thiết bị biên.
+Trong chương này, luận văn sẽ trình bày phương pháp đề xuất để xây dựng mô hình phát hiện xâm nhập dựa trên Apache Spark cho bảo mật mạng \ac{iot}. Quá trình thực hiện bao gồm 6 bước chính, được thể hiện qua Hình~\ref{fig:training_model}: (1) thu thập dữ liệu và tiền xử lý, (2) xây dựng và lựa chọn đặc trưng, (3) huấn luyện mô hình, (4) đánh giá mô hình, (5) tối ưu siêu tham số và (6) Triển khai biên thời gian thực. Các bước (1)--(5) được lặp lại tương ứng với từng phương pháp lựa chọn đặc trưng (\ac{rfi}, \ac{shap}, \ac{pca}), sau đó lựa chọn mô hình tốt nhất để triển khai trên thiết bị biên.
 
 \begin{figure}[htbp]
     \centering
@@ -191,7 +191,7 @@ Heartbleed & 8 & 3 & 11 & 0{,}00 \\
 
 \textbf{Phân chia tập dữ liệu}
 
-Tập dữ liệu CICIDS2017 được chia ngẫu nhiên (random split) theo tỷ lệ 80/20 cho huấn luyện và kiểm tra, với seed cố định (=42) để bảo đảm tái lập. Các chỉ số hiệu năng được \textbf{công bố trên tập kiểm tra}: tập này được giữ lại đến cuối, không tham gia huấn luyện, xếp hạng đặc trưng hay tinh chỉnh siêu tham số. Kết quả trên tập huấn luyện chỉ dùng để chẩn đoán hiện tượng quá khớp (overfitting) hoặc thiếu khớp (underfitting).
+Tập dữ liệu CICIDS2017 được chia ngẫu nhiên (random split) theo tỷ lệ 80/20 cho huấn luyện và kiểm tra, với hạt giống ngẫu nhiên (seed) cố định bằng 42 để bảo đảm tái lập. Các chỉ số hiệu năng được \textbf{công bố trên tập kiểm tra}: tập này được giữ lại đến cuối, không tham gia huấn luyện, xếp hạng đặc trưng hay tinh chỉnh siêu tham số. Kết quả trên tập huấn luyện chỉ dùng để chẩn đoán hiện tượng quá khớp (overfitting) hoặc thiếu khớp (underfitting).
 
 Ba biện pháp bảo đảm thông tin của tập kiểm tra không lọt vào quá trình huấn luyện:
 \begin{itemize}
@@ -235,7 +235,7 @@ Toàn bộ quy trình phân chia được minh họa ở Hình~\ref{fig:data_spl
 
 \section{Lựa chọn đặc trưng và giảm chiều dữ liệu}
 
-Trong quá trình tiền xử lý dữ liệu cho bài toán phát hiện xâm nhập mạng, lựa chọn đặc trưng bao gồm \textbf{chọn đặc trưng} và \textbf{trích xuất đặc trưng} là một bước quan trọng nhằm giảm chiều dữ liệu, loại bỏ những đặc trưng không cần thiết, và cải thiện hiệu năng của mô hình học máy \cite{guyon2003introduction}. Dữ liệu số được gom vào vector đặc trưng bằng \texttt{VectorAssembler} (78 đặc trưng số của bản MachineLearningCSV, còn 77 đặc trưng sau khi loại \texttt{destination\_port}; danh sách đầy đủ 77 đặc trưng và 30 đặc trưng SHAP Top-30 ở Phụ lục~\ref{app:features}) và được chuẩn hóa bằng \texttt{StandardScaler} (chuẩn hóa Z-score). Ba phương pháp được sử dụng trong luận văn là \textit{\ac{rf}}, \ac{shap} và \ac{pca}.
+Trong quá trình tiền xử lý dữ liệu cho bài toán phát hiện xâm nhập mạng, lựa chọn đặc trưng bao gồm \textbf{chọn đặc trưng} và \textbf{trích xuất đặc trưng} là một bước quan trọng nhằm giảm chiều dữ liệu, loại bỏ những đặc trưng không cần thiết, và cải thiện hiệu năng của mô hình học máy \cite{guyon2003introduction}. Dữ liệu số được gom vào vector đặc trưng bằng \texttt{VectorAssembler} (78 đặc trưng số của bản MachineLearningCSV, còn 77 đặc trưng sau khi loại \texttt{destination\_port}, danh sách đầy đủ ở Phụ lục~\ref{app:features}) và được chuẩn hóa bằng \texttt{StandardScaler} (chuẩn hóa Z-score). Ba phương pháp được sử dụng trong luận văn là \textit{\ac{rf}}, \ac{shap} và \ac{pca}.
 
 \begin{enumerate}[label=\alph*)]
     \item \textbf{Principal Component Analysis (\ac{pca})}: Là phương pháp giảm chiều dữ liệu không giám sát, nhằm biến đổi tập đặc trưng ban đầu thành một tập các thành phần chính (principal components) mới không tương quan tuyến tính với nhau và giữ lại phần lớn phương sai của dữ liệu. \ac{pca} thực hiện bằng cách tính ma trận hiệp phương sai và tìm các vector riêng (eigenvectors) tương ứng với các giá trị riêng (eigenvalues). Các thành phần chính được xác định bằng cách giải bài toán:
@@ -519,7 +519,7 @@ Trong đó, TP (True Positive) là số lượng lưu lượng mạng hoặc phi
 \section{Tối ưu hóa siêu tham số và huấn luyện mô hình}
 \label{sec:tuning}
 
-Trong quá trình xây dựng mô hình học máy, việc lựa chọn các siêu tham số (hyperparameters) phù hợp là một yếu tố quan trọng ảnh hưởng đến hiệu năng của mô hình. Để tối ưu hóa các siêu tham số này, phương pháp \textbf{Tìm kiếm theo lưới} (\ac{gs}) kết hợp với \textbf{\ac{cv}} đã được sử dụng trong môi trường phân tán của Apache Spark. Luận văn tách bạch hai bước. Thứ nhất, tám mô hình (Decision Tree, Logistic Regression, Linear SVC, Naive Bayes, Random Forest, GBT, XGBoost và MLP) được huấn luyện với bộ tham số cố định (Bảng~\ref{tab:model_parameters}) và xếp hạng theo F1-Score trên tập kiểm định (validation) để chọn Top-3 mô hình cho các phương pháp học tổ hợp; bước này không dùng Grid Search. Thứ hai, ở Kịch bản 3, Grid Search kết hợp kiểm định chéo chỉ được áp dụng cho bốn mô hình Spark ML gốc (Random Forest, Decision Tree, \ac{gbt}, Logistic Regression) trên cấu hình Baseline 77 đặc trưng. Bốn mô hình còn lại (\ac{xgb}, MLP, \ac{svm}, \ac{nb}) giữ bộ tham số cố định.
+Trong quá trình xây dựng mô hình học máy, việc lựa chọn các siêu tham số (hyperparameters) phù hợp là một yếu tố quan trọng ảnh hưởng đến hiệu năng của mô hình. Để tối ưu hóa các siêu tham số này, phương pháp \textbf{Tìm kiếm theo lưới} (\ac{gs}) kết hợp với \textbf{\ac{cv}} đã được sử dụng trong môi trường phân tán của Apache Spark. Luận văn tách bạch hai bước. Thứ nhất, tám mô hình (Decision Tree, Logistic Regression, Linear SVC, Naive Bayes, Random Forest, GBT, XGBoost và MLP) được huấn luyện với bộ tham số cố định (Bảng~\ref{tab:model_parameters}) và xếp hạng theo F1-Score trên tập kiểm định (validation) để chọn Top-3 mô hình cho các phương pháp học tổ hợp. Bước này không dùng Grid Search. Thứ hai, ở Kịch bản 3, Grid Search kết hợp kiểm định chéo chỉ được áp dụng cho bốn mô hình Spark ML gốc (Random Forest, Decision Tree, \ac{gbt}, Logistic Regression) trên cấu hình Baseline 77 đặc trưng. Bốn mô hình còn lại (\ac{xgb}, MLP, \ac{svm}, \ac{nb}) giữ bộ tham số cố định.
 
 \begin{itemize}
     \item \textbf{\ac{gs}}: Là phương pháp thử nghiệm tất cả các tổ hợp có thể của các siêu tham số được định nghĩa trước. Ví dụ, với một mô hình Random Forest, các tham số có thể bao gồm số lượng cây (\texttt{numTrees}), độ sâu tối đa (\texttt{maxDepth}), và chiến lược chọn tập con đặc trưng tại mỗi nút (\texttt{featureSubsetStrategy}). Spark MLlib hỗ trợ đối tượng \texttt{ParamGridBuilder} để xây dựng lưới các tham số.
@@ -534,7 +534,7 @@ Quy trình tối ưu hóa được thực hiện như sau:
     \item Sử dụng \texttt{ParamGridBuilder} để định nghĩa tập lưới các siêu tham số cần tìm kiếm.
     \item Khởi tạo \texttt{CrossValidator} với pipeline, lưới các tham số, kiểm định chéo 3-fold và bộ đánh giá \texttt{BinaryClassificationEvaluator} với tiêu chí AUC-PR (\texttt{areaUnderPR}).
     \item Huấn luyện bằng phương thức \texttt{fit()} của \texttt{CrossValidator} trên toàn bộ tập huấn luyện. Tập kiểm tra không tham gia bước này.
-    \item Chọn tổ hợp có AUC-PR trung bình trên 3 fold cao nhất, huấn luyện lại mô hình với tổ hợp đó trên toàn bộ tập huấn luyện, rồi đánh giá một lần trên tập kiểm tra (Bảng~\ref{tab:exp2_ml_metrics}).
+    \item Chọn tổ hợp có AUC-PR trung bình trên 3 phần (fold) cao nhất, huấn luyện lại mô hình với tổ hợp đó trên toàn bộ tập huấn luyện, rồi đánh giá một lần trên tập kiểm tra (Bảng~\ref{tab:exp2_ml_metrics}).
 \end{enumerate}
 
 Lưới tham số của bốn mô hình được tóm tắt trong Bảng~\ref{tab:tuning_grid}.
