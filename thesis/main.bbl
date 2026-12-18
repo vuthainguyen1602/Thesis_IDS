@@ -1291,27 +1291,33 @@
       \verb 10.1016/j.comnet.2010.05.010
       \endverb
     \endentry
-    \entry{Cisco2023}{misc}{}{}
+    \entry{iotanalytics2026state}{misc}{}{}
       \name{author}{1}{}{%
-        {{hash=7b1d1185b835814de783483f686e9825}{%
-           family={Cisco},
-           familyi={C\bibinitperiod}}}%
+        {{hash=38e009b5be6b576fb0570f439d20a81a}{%
+           family={Sava},
+           familyi={S\bibinitperiod},
+           given={Justina-Alexandra},
+           giveni={J\bibinithyphendelim A\bibinitperiod}}}%
       }
-      \strng{namehash}{7b1d1185b835814de783483f686e9825}
-      \strng{fullhash}{7b1d1185b835814de783483f686e9825}
-      \strng{fullhashraw}{7b1d1185b835814de783483f686e9825}
-      \strng{bibnamehash}{7b1d1185b835814de783483f686e9825}
-      \strng{authorbibnamehash}{7b1d1185b835814de783483f686e9825}
-      \strng{authornamehash}{7b1d1185b835814de783483f686e9825}
-      \strng{authorfullhash}{7b1d1185b835814de783483f686e9825}
-      \strng{authorfullhashraw}{7b1d1185b835814de783483f686e9825}
+      \list{organization}{1}{%
+        {IoT Analytics}%
+      }
+      \strng{namehash}{38e009b5be6b576fb0570f439d20a81a}
+      \strng{fullhash}{38e009b5be6b576fb0570f439d20a81a}
+      \strng{fullhashraw}{38e009b5be6b576fb0570f439d20a81a}
+      \strng{bibnamehash}{38e009b5be6b576fb0570f439d20a81a}
+      \strng{authorbibnamehash}{38e009b5be6b576fb0570f439d20a81a}
+      \strng{authornamehash}{38e009b5be6b576fb0570f439d20a81a}
+      \strng{authorfullhash}{38e009b5be6b576fb0570f439d20a81a}
+      \strng{authorfullhashraw}{38e009b5be6b576fb0570f439d20a81a}
       \field{sortinit}{1}
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://www.cisco.com/c/en/us/solutions/collateral/executive-perspectives/annual-internet-report/white-paper-c11-741490.html}}
-      \field{title}{Cisco Annual Internet Report (2018--2023) White Paper}
-      \field{year}{2020}
+      \field{month}{12}
+      \field{note}{IoT Analytics, 09/12/2026. \url{https://iot-analytics.com/number-connected-iot-devices/}, truy cập 18/12/2026}
+      \field{title}{State of {IoT} 2026: 23.8 billion connected {IoT} devices}
+      \field{year}{2026}
     \endentry
     \entry{Khan2012}{inproceedings}{}{}
       \name{author}{4}{}{%
