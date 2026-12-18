@@ -348,7 +348,7 @@ Kết quả là $p_{\text{TOST}} = 3{,}9 \times 10^{-6}$: hai cấu hình tươn
 
 \begin{table}[htbp]
 \centering
-\caption[Độ ổn định qua nhiều lần lấy mẫu và kiểm định ghép cặp]{Độ ổn định qua nhiều lần lấy mẫu và kiểm định ghép cặp (từ \texttt{statistical\_validity\_multiseed.csv})}
+\caption[Độ ổn định qua nhiều lần lấy mẫu và kiểm định ghép cặp]{Độ ổn định qua nhiều lần lấy mẫu và kiểm định ghép cặp}
 \label{tab:stat_validity}
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc@{}}
@@ -365,7 +365,7 @@ Mô hình đại diện của mỗi phương pháp được đánh giá lại tr
 
 \begin{table}[htbp]
 \centering
-\caption[Kiểm tra độ ổn định trong phân phối trên mẫu con tập kiểm tra]{Kiểm tra độ ổn định trong phân phối trên mẫu con tập kiểm tra (từ \texttt{robustness\_holdout\_summary.csv})}
+\caption[Kiểm tra độ ổn định trong phân phối trên mẫu con tập kiểm tra]{Kiểm tra độ ổn định trong phân phối trên mẫu con tập kiểm tra}
 \label{tab:robustness}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcc@{}}
 \toprule
@@ -632,7 +632,7 @@ Hệ thống phát hiện xâm nhập được thiết kế theo kiến trúc x�
         dsh/.style={-{Stealth[length=2.5mm]}, thick, draw=accBlue, dashed},
     ]
         \node[pc]  (pc)  at (0, 0.0)   {\textbf{Máy chủ điều phối (MacBook, Docker)}\\[2pt]
-            Apache Kafka \;$|$\; PostgreSQL \;$|$\; InfluxDB \;$|$\; Grafana \;$|$\; \texttt{data\_sender.py}};
+            Apache Kafka \;$|$\; PostgreSQL \;$|$\; InfluxDB \;$|$\; Grafana \;$|$\; Bộ phát dữ liệu};
         \node[jet] (j1)  at (-4.6,-4.7) {\textbf{Jetson Orin Nano Super \#1}\\[2pt] \texttt{anomaly\_gate}\\[2pt]
             Autoencoder lọc bớt\\ lưu lượng bình thường};
         \node[jet] (j2)  at ( 4.6,-4.7) {\textbf{Jetson Orin Nano Super \#2}\\[2pt] \texttt{classifier}\\[2pt]
@@ -793,7 +793,7 @@ Random Forest    & \textbf{0{,}9826} & \textbf{0{,}9947} & 687{,}3 & 4{,}427 \\
 \end{tabular*}
 \end{table}
 
-Về tiêu chí nhận biết ràng buộc biên (edge-aware), ba mô hình ứng viên đánh đổi khác nhau: Decision Tree có kích thước nhỏ nhất (0{,}046\,MB, nhỏ hơn Random Forest khoảng 96 lần) và huấn luyện nhanh hơn khoảng 28 lần, trong khi Random Forest đạt F1 cao nhất. Riêng F1/Accuracy chưa đủ để kết luận: quyết định cuối cùng dựa trên số đo vận hành thực tế trên thiết bị (thông lượng, độ trễ, CPU, RAM) ở mục tiếp theo. (Các mô hình ứng viên biên được huấn luyện trên mẫu con phân tầng khi xuất để vừa bộ nhớ một nút, nên F1 thấp hơn chút ít so với kết quả huấn luyện phân tán đầy đủ ở Bảng~\ref{tab:summary_comparison}. Độ chính xác chính thức lấy từ pha huấn luyện đầy đủ.)
+Về tiêu chí nhận biết ràng buộc biên (edge-aware), ba mô hình ứng viên đánh đổi khác nhau: Decision Tree có kích thước nhỏ nhất (0{,}046\,MB, nhỏ hơn Random Forest khoảng 96 lần) và huấn luyện nhanh hơn khoảng 28 lần, trong khi Random Forest đạt F1 cao nhất. Riêng F1/Accuracy chưa đủ để kết luận: quyết định cuối cùng dựa trên số đo vận hành thực tế trên thiết bị (thông lượng, độ trễ, CPU, RAM) ở mục tiếp theo. Lưu ý rằng các mô hình ứng viên biên được huấn luyện trên mẫu con phân tầng khi xuất để vừa bộ nhớ một nút, nên F1 thấp hơn chút ít so với kết quả huấn luyện phân tán đầy đủ ở Bảng~\ref{tab:summary_comparison}. Độ chính xác chính thức lấy từ pha huấn luyện đầy đủ.
 
 
 \subsection{Kết quả đo hiệu năng (benchmark) trên Jetson Orin Nano Super}
