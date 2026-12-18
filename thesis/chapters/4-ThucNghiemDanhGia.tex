@@ -235,7 +235,7 @@ MLP$^{\ddagger}$ & 0{,}9900 & 0{,}9844 & 0{,}9487 & 0{,}9662 & 0{,}9984 & 0{,}99
 
 Tính giải thích (explainability) là một yêu cầu của hệ thống \ac{ids}, làm cơ sở để tin tưởng và vận hành mô hình trong thực tế. Trong nghiên cứu này, phương pháp \ac{shap} (SHapley Additive exPlanations) được sử dụng để phân tích mức độ quan trọng của từng đặc trưng đối với quyết định phân loại của mô hình \ac{xgb}.
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
     \centering
     \IfFileExists{img/shap_feature_importance_top30.png}{\includegraphics[width=\linewidth]{img/shap_feature_importance_top30.png}}{\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.4cm}\ph{Biểu đồ SHAP Top-30 --- chạy ml\_06\_feature\_selection\_shap.py rồi \texttt{thesis/collect\_figures.sh}}\vspace{1.4cm}}}}
     \caption[Top 30 đặc trưng quan trọng nhất theo SHAP (mô hình XGBoost)]{Top 30 đặc trưng quan trọng theo giá trị trung bình tuyệt đối SHAP của mô hình \ac{xgb}}
@@ -244,7 +244,7 @@ Tính giải thích (explainability) là một yêu cầu của hệ thống \ac
 
 Hình~\ref{fig:shap_summary} xếp hạng 30 đặc trưng quan trọng nhất theo giá trị trung bình tuyệt đối của SHAP (mean $|\text{SHAP}|$): thanh càng dài, đặc trưng càng ảnh hưởng lớn đến quyết định phân loại xét trên toàn bộ mẫu. Để tránh rò rỉ, giá trị SHAP được tính trên một mẫu phân tầng theo lớp lấy từ tập huấn luyện (không phải tập kiểm tra). Mẫu này được biến đổi qua đúng bộ chuẩn hóa (StandardScaler) đã fit trên tập huấn luyện trước khi tính SHAP, bảo đảm không gian đầu vào của phép giải thích trùng khớp với không gian đầu vào mà mô hình đã học.
 
-\begin{figure}[!t]
+\begin{figure}[!tbp]
     \centering
     \IfFileExists{img/shap_summary_beeswarm.png}{\includegraphics[width=\textwidth]{img/shap_summary_beeswarm.png}}{\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.4cm}\ph{Biểu đồ SHAP beeswarm --- chạy ml\_06\_feature\_selection\_shap.py rồi \texttt{thesis/collect\_figures.sh}}\vspace{1.4cm}}}}
     \caption[Biểu đồ SHAP Summary (beeswarm)]{Biểu đồ SHAP Summary (beeswarm): phân bố và hướng tác động của từng đặc trưng}
@@ -260,7 +260,7 @@ Các đặc trưng như \texttt{\path{init_win_bytes_forward}}, \texttt{\path{in
 \subsection{Phân tích rò rỉ dữ liệu (data leakage)}
 \label{sec:leakage_analysis}
 
-Đặc trưng \texttt{destination\_port} là một nguồn rò rỉ nhãn tiềm tàng trên CICIDS2017: mỗi loại tấn công được sinh nhằm vào những cổng dịch vụ cố định nên cổng đích tương quan mạnh với nhãn, khiến mô hình dễ ``ghi nhớ'' ánh xạ cổng--nhãn thay vì học hành vi luồng. Engelen và cộng sự~\cite{engelen2021troubleshooting} xếp hiện tượng này vào nhóm \emph{shortcut learning} của CICIDS2017: các thuộc tính định danh (Flow ID, địa chỉ IP, cổng nguồn, nhãn thời gian) phải bị loại khỏi biểu diễn đặc trưng, còn riêng việc dùng cổng đích làm đặc trưng cho \ac{ids} thì các tác giả xem là \emph{còn gây tranh cãi}. Để định lượng ảnh hưởng, luận văn thực hiện phân tích loại bỏ (ablation) giữ/loại cổng với cùng một cấu hình Random Forest cố định a priori (\texttt{numTrees}=200, \texttt{maxDepth}=15, có trọng số lớp, bài toán nhị phân), kết quả ở Bảng~\ref{tab:leakage_ablation}. Với bài toán nhị phân trong-miền, sau khi đã loại trùng lặp luồng ở mức đặc trưng, ảnh hưởng riêng của \texttt{destination\_port} lên F1 chỉ còn nhỏ (chênh khoảng $0{,}001$ điểm F1), bởi tác vụ nhị phân trên CICIDS2017 vốn gần mức bão hòa và nguồn rò rỉ còn lại (các luồng trùng lặp ở mức đặc trưng) đã được loại trước đó. Điều này không có nghĩa rò rỉ vô hại: giá trị của quy trình loại-trừ-rò-rỉ thể hiện rõ hơn ở đánh giá đa lớp với các lớp tấn công hiếm (Mục~\ref{sec:multiclass}) và ở tổng quát hóa liên bộ dữ liệu (Mục~\ref{sec:cross-dataset}), nơi các ``lối tắt'' rò rỉ không còn giúp mô hình. Pipeline loại bỏ cả \texttt{destination\_port} lẫn \texttt{source\_port}, còn phân tích ablation tập trung vào \texttt{destination\_port} vì đây là cổng chi phối.
+Đặc trưng \texttt{destination\_port} là một nguồn rò rỉ nhãn tiềm tàng trên CICIDS2017: mỗi loại tấn công được sinh nhằm vào những cổng dịch vụ cố định nên cổng đích tương quan mạnh với nhãn, khiến mô hình dễ ``ghi nhớ'' ánh xạ cổng--nhãn thay vì học hành vi luồng. Engelen và cộng sự~\cite{engelen2021troubleshooting} xếp hiện tượng này vào nhóm \emph{shortcut learning} của CICIDS2017: các thuộc tính định danh (Flow ID, địa chỉ IP, cổng nguồn, nhãn thời gian) phải bị loại khỏi biểu diễn đặc trưng, còn riêng việc dùng cổng đích làm đặc trưng cho \ac{ids} thì các tác giả xem là \emph{còn gây tranh cãi}. Để định lượng ảnh hưởng, luận văn thực hiện phân tích loại bỏ (ablation) giữ/loại cổng với cùng một cấu hình Random Forest cố định a priori (\texttt{numTrees}=200, \texttt{maxDepth}=15, có trọng số lớp, bài toán nhị phân), kết quả ở Bảng~\ref{tab:leakage_ablation}. Với bài toán nhị phân trong-miền, sau khi đã loại trùng lặp luồng ở mức đặc trưng, ảnh hưởng riêng của \texttt{destination\_port} lên F1 chỉ còn nhỏ (chênh khoảng $0{,}001$ điểm F1), bởi tác vụ nhị phân trên CICIDS2017 vốn gần mức bão hòa và nguồn rò rỉ còn lại (các luồng trùng lặp ở mức đặc trưng) đã được loại trước đó. Điều này không có nghĩa rò rỉ vô hại: giá trị của quy trình loại-trừ-rò-rỉ thể hiện rõ hơn ở đánh giá đa lớp với các lớp tấn công hiếm (Mục~\ref{sec:multiclass}) và ở tổng quát hóa liên bộ dữ liệu (Mục~\ref{sec:cross-dataset}), nơi các ``lối tắt'' rò rỉ không còn giúp mô hình. Pipeline loại bỏ cả \texttt{destination\_port} lẫn \texttt{source\_port}, còn phân tích loại bỏ tập trung vào \texttt{destination\_port} vì đây là cổng chi phối.
 
 \begin{table}[htbp]
 \centering
@@ -276,7 +276,7 @@ Loại \texttt{destination\_port} (đề xuất) & 0{,}9955 & 0{,}9961 & 0{,}999
 
 Cả hai lượt dùng cùng một cấu hình Random Forest cố định từ trước (200 cây, độ sâu 15, trọng số lớp, khớp Bảng~\ref{tab:model_parameters}) để cô lập đúng ảnh hưởng của đặc trưng rò rỉ. Mức chênh lệch F1 giữa hai hàng phản ánh phần hiệu năng bị thổi phồng do đặc trưng rò rỉ. Ở đây mức chênh nhỏ vì đã loại trùng lặp trước và tác vụ nhị phân gần bão hòa, nhưng chiều hướng (giữ cổng cho F1/recall cao hơn) vẫn nhất quán với hiện tượng rò rỉ. Mọi kết quả khác trong luận văn dùng cấu hình đã loại cổng.
 
-\textbf{Ảnh hưởng của cổng đích thay đổi theo họ mô hình.} Con số $\approx$0{,}001 ở trên là đặc tính của họ cây chứ không phải của bộ dữ liệu. Khi lặp lại đúng hai lượt đó trên cùng một phép chia cho cả tám thuật toán (Bảng~\ref{tab:leakage_by_model}, Hình~\ref{fig:leakage_by_model}), mức thổi phồng trải trên gần hai bậc độ lớn: các mô hình cây chỉ được lợi $+0{,}0007$ đến $+0{,}0017$ điểm F1, trong khi \ac{svm} và Logistic Regression được lợi tới $+0{,}0415$ và $+0{,}0395$, tức gấp khoảng 40 lần. Thứ tự này bám theo năng lực biểu diễn của mô hình: các mô hình tổ hợp cây dựng lại được cùng một biên quyết định từ các thống kê hành vi của luồng nên gần như không cần đến cổng, còn mô hình tuyến tính không đủ năng lực làm vậy nên bám vào cổng như một chỉ báo định danh dịch vụ. Hệ quả về phương pháp luận: \emph{không thể suy ra mức rò rỉ của một lớp mô hình từ phép đo trên một mô hình đại diện khác}, và con số nhỏ báo cáo ở Bảng~\ref{tab:leakage_ablation} là con số trung thực cho cấu hình được triển khai, không phải bằng chứng rằng đặc trưng này vô hại nói chung.
+\textbf{Ảnh hưởng của cổng đích thay đổi theo họ mô hình.} Con số $\approx$0{,}001 ở trên là đặc tính của họ cây chứ không phải của bộ dữ liệu. Khi lặp lại đúng hai lượt đó trên cùng một phép chia cho cả tám thuật toán (Bảng~\ref{tab:leakage_by_model}, Hình~\ref{fig:leakage_by_model}), mức thổi phồng trải trên gần hai bậc độ lớn: các mô hình cây chỉ được lợi $+0{,}0007$ đến $+0{,}0017$ điểm F1, trong khi \ac{svm} và Logistic Regression được lợi tới $+0{,}0415$ và $+0{,}0395$, tức gấp khoảng 40 lần. Thứ tự này tương ứng với năng lực biểu diễn của mô hình: các mô hình tổ hợp cây dựng lại được cùng một biên quyết định từ các thống kê hành vi của luồng nên gần như không cần đến cổng, còn mô hình tuyến tính không đủ năng lực làm vậy nên dựa vào cổng như một chỉ báo định danh dịch vụ. Hệ quả về phương pháp luận: \emph{không thể suy ra mức rò rỉ của một lớp mô hình từ phép đo trên một mô hình đại diện khác}, và con số nhỏ báo cáo ở Bảng~\ref{tab:leakage_ablation} là con số trung thực cho cấu hình được triển khai, không phải bằng chứng rằng đặc trưng này vô hại nói chung.
 
 \begin{table}[htbp]
 \centering
@@ -331,7 +331,7 @@ MLP                    & 314{,}7  & 8{,}0  & \textbf{0{,}0004} \\ \midrule
 \begin{itemize}
     \item \textbf{Thời gian huấn luyện}: Các mô hình Gradient Boosting (\ac{gbt}, \ac{xgb}) có thời gian huấn luyện dài nhất nhưng đạt kết quả phân loại cao.
     \item \textbf{Thời gian dự báo}: \ac{xgb} có thời gian dự báo nhanh (khoảng 9 giây cho toàn tập kiểm tra), Random Forest chậm hơn (khoảng 19 giây). Cả hai đều phù hợp cho giám sát theo lô gần thời gian thực.
-    \item \textbf{Kích thước mô hình}: các mô hình cây chiếm dung lượng lớn hơn hẳn mô hình tuyến tính (\ac{lr}, \ac{svm}, \ac{nb} chỉ vài KB). \ac{rf} khoảng 3{,}7\,MB và mô hình học tổ hợp Hybrid Bagging lớn nhất ($\sim$7{,}2\,MB) do gộp nhiều bộ học cơ sở. \textit{Lưu ý: kích thước được đo bằng cách tuần tự hóa (serialize) \texttt{PipelineModel} của Spark ra đĩa. Giá trị này có thể biến thiên theo cách phân mảnh/partition khi lưu nên chỉ mang tính tham khảo tương đối, không dùng làm tiêu chí quyết định lựa chọn mô hình.}
+    \item \textbf{Kích thước mô hình}: các mô hình cây chiếm dung lượng lớn hơn hẳn mô hình tuyến tính (\ac{lr}, \ac{svm}, \ac{nb} chỉ vài KB). \ac{rf} khoảng 3{,}7\,MB và mô hình học tổ hợp Hybrid Bagging lớn nhất ($\sim$7{,}2\,MB) do gộp nhiều bộ học cơ sở. \textit{Lưu ý: kích thước được đo bằng cách tuần tự hóa (serialize) \texttt{PipelineModel} của Spark ra đĩa. Giá trị này có thể biến thiên theo cách phân vùng (partition) khi lưu nên chỉ mang tính tham khảo tương đối, không dùng làm tiêu chí quyết định lựa chọn mô hình.}
 \end{itemize}
 
 \subsection{Kiểm định ý nghĩa thống kê}
@@ -342,7 +342,7 @@ Các giá trị F1 của những cấu hình dẫn đầu rất sát nhau, nên 
 
 \textbf{Hai cấu hình có khác nhau không.} Khác biệt được kiểm bằng permutation test ghép cặp hai phía, liệt kê đầy đủ $2^N = 64$ hoán vị đổi dấu (kiểm định chính xác, không xấp xỉ Monte Carlo). Với cách này, $p$ nhỏ nhất có thể đạt là $2/64 \approx 0{,}031$. Độ lớn hiệu ứng được đo bằng Cohen's $d$ ghép cặp. Chênh lệch F1 giữa Baseline và \ac{shap} Top-30 có ý nghĩa thống kê ở đúng mức sàn đó ($p \approx 0{,}031$, $d \approx 1{,}94$), nhưng giá trị tuyệt đối chỉ khoảng $0{,}0001$ điểm F1. Với $N{=}6$, kiểm định có lực thống kê thấp, nên riêng giá trị $p$ này chưa đủ để kết luận hai cấu hình tương đương hay không.
 
-\textbf{Hai cấu hình có tương đương không.} Kiểm định ý nghĩa thông thường chỉ có thể bác bỏ giả thuyết ``không khác biệt'', không chứng minh được hai cấu hình tương đương. Luận văn vì vậy bổ sung kiểm định tương đương TOST (two one-sided tests~\cite{schuirmann1987tost}). Biên tương đương được khai báo trước là $0{,}001$ điểm F1: mức chênh nhỏ hơn thế không có ý nghĩa vận hành với \ac{ids}, và biên này lớn hơn một bậc so với khoảng cách thực tế giữa hai cấu hình. Kiểm định dùng chính sai số chuẩn đã hiệu chỉnh Nadeau--Bengio ($4{,}58 \times 10^{-5}$), để các lần lấy mẫu lại chồng lấn không làm kết luận đẹp lên giả tạo.
+\textbf{Hai cấu hình có tương đương không.} Kiểm định ý nghĩa thông thường chỉ có thể bác bỏ giả thuyết ``không khác biệt'', không chứng minh được hai cấu hình tương đương. Luận văn vì vậy bổ sung kiểm định tương đương TOST (two one-sided tests~\cite{schuirmann1987tost}). Biên tương đương được khai báo trước là $0{,}001$ điểm F1: mức chênh nhỏ hơn thế không có ý nghĩa vận hành với \ac{ids}, và biên này lớn hơn một bậc so với khoảng cách thực tế giữa hai cấu hình. Kiểm định dùng chính sai số chuẩn đã hiệu chỉnh Nadeau--Bengio ($4{,}58 \times 10^{-5}$), để các lần lấy mẫu lại chồng lấn không làm kết luận lạc quan giả tạo.
 
 Kết quả là $p_{\text{TOST}} = 3{,}9 \times 10^{-6}$: hai cấu hình tương đương theo nghĩa khẳng định, chứ không chỉ là ``chưa phân biệt được''. Biên nhỏ nhất mà sáu lần lấy mẫu lại này chứng minh được ở mức $\alpha = 0{,}05$ là $\pm 2{,}30 \times 10^{-4}$ điểm F1, tức chênh lệch thật giữa Baseline và \ac{shap} Top-30 nhỏ hơn ngưỡng đó. Vì hai cấu hình tương đương về hiệu năng, các tiêu chí phụ (khả năng giải thích, kích thước, chi phí trên thiết bị biên) mới là căn cứ lựa chọn. Tăng $N$ kèm kiểm định chéo lồng vẫn là hướng củng cố tiếp theo.
 
@@ -441,13 +441,13 @@ AUC-PR cho thấy mức rơi này rõ nhất, vì nó không phụ thuộc ngư�
 
 Mô hình bỏ sót gần hết tấn công của bộ dữ liệu kia: recall trung bình chỉ 0{,}073 ở chiều 2017$\rightarrow$2018 và 0{,}030 ở chiều ngược lại. Precision cao hơn recall nhiều lần (0{,}772 và 0{,}272), nên vấn đề chính là bỏ sót tấn công chứ không phải cảnh báo sai tràn lan.
 
-Nguyên nhân là hai testbed khác nhau ở ba điểm: phiên bản CICFlowMeter (thang đo và cách tính một số đặc trưng thay đổi), hạ tầng mạng cùng cấu hình dịch vụ, và tổ hợp loại tấn công (HOIC, LOIC-HTTP của 2018 không có trong 2017). Mức sụt giảm này nhất quán với các nghiên cứu khác bộ trên \ac{ids} dựa trên đặc trưng luồng~\cite{dhooge2020interdataset,cantone2024crossdataset,sarhan2022explainable}. Nó củng cố luận điểm trung tâm của luận văn: F1 cùng bộ gần hoàn hảo, kể cả khi đã loại rò rỉ, không bảo đảm mô hình dùng được ở môi trường khác. Goldschmidt và Chudá cũng khuyến nghị không rút kết luận từ một bộ dữ liệu duy nhất mà nên đánh giá trên nhiều bộ dữ liệu~\cite{goldschmidt2025datasets}.
+Nguyên nhân là hai môi trường thu thập (testbed) khác nhau ở ba điểm: phiên bản CICFlowMeter (thang đo và cách tính một số đặc trưng thay đổi), hạ tầng mạng cùng cấu hình dịch vụ, và tổ hợp loại tấn công (HOIC, LOIC-HTTP của 2018 không có trong 2017). Mức sụt giảm này nhất quán với các nghiên cứu khác bộ trên \ac{ids} dựa trên đặc trưng luồng~\cite{dhooge2020interdataset,cantone2024crossdataset,sarhan2022explainable}. Nó củng cố luận điểm trung tâm của luận văn: F1 cùng bộ gần hoàn hảo, kể cả khi đã loại rò rỉ, không bảo đảm mô hình dùng được ở môi trường khác. Goldschmidt và Chudá cũng khuyến nghị không rút kết luận từ một bộ dữ liệu duy nhất mà nên đánh giá trên nhiều bộ dữ liệu~\cite{goldschmidt2025datasets}.
 
 \textbf{F1 chiều 2017$\rightarrow$2018 tách thành hai nhóm rời nhau.} Mười tám lượt chạy chỉ khác nhau ở hạt giống, nhưng F1 của chúng không dao động quanh một giá trị trung tâm. Mười một lượt cho F1 0{,}0291--0{,}0843 với recall 0{,}0148--0{,}0447, gọi là \emph{nhóm thấp}. Bảy lượt cho F1 0{,}1853--0{,}3009 với recall 0{,}1036--0{,}1778, gọi là \emph{nhóm cao}. Không lượt nào rơi vào khoảng giữa 0{,}0843 và 0{,}1853. Chiều 2018$\rightarrow$2017 không có hiện tượng này: mười tám giá trị F1 nằm liền nhau trong khoảng 0{,}0460--0{,}0593, hai giá trị kề nhau cách nhau nhiều nhất 0{,}0023.
 
-Hạt giống không quyết định một lượt rơi vào nhóm nào. Trong năm hạt giống được chạy hai lượt, ba hạt giống cho hai lượt cùng nhóm và lệch nhau rất ít (seed 42: 0{,}3009 và 0{,}2936; seed 23: 0{,}0411 và 0{,}0434; seed 31: 0{,}0291 và 0{,}0303). Hai hạt giống còn lại đổi nhóm giữa hai lượt: seed 5 cho 0{,}0495 rồi 0{,}1854, seed 11 cho 0{,}0843 rồi 0{,}2606. Cùng hạt giống và cùng dữ liệu, hai lượt vẫn chênh nhau 3{,}7 lần và 3{,}1 lần. Nguồn dao động là quá trình huấn luyện phân tán: thứ tự Spark gộp các phân vùng khi tính biểu đồ tần suất để chia nút không cố định giữa các lượt, nên một vài ngưỡng chia nút được chọn khác đi.
+Hạt giống không quyết định một lượt rơi vào nhóm nào. Trong năm hạt giống được chạy hai lượt, ba hạt giống cho hai lượt cùng nhóm và lệch nhau rất ít (hạt giống 42: 0{,}3009 và 0{,}2936, hạt giống 23: 0{,}0411 và 0{,}0434, hạt giống 31: 0{,}0291 và 0{,}0303). Hai hạt giống còn lại đổi nhóm giữa hai lượt: hạt giống 5 cho 0{,}0495 rồi 0{,}1854, hạt giống 11 cho 0{,}0843 rồi 0{,}2606. Cùng hạt giống và cùng dữ liệu, hai lượt vẫn chênh nhau 3{,}7 lần và 3{,}1 lần. Nguồn dao động là quá trình huấn luyện phân tán: thứ tự Spark gộp các phân vùng khi tính biểu đồ tần suất để chia nút không cố định giữa các lượt, nên một vài ngưỡng chia nút được chọn khác đi.
 
-Sai lệch nhỏ đó trở thành hai nhóm là do ngưỡng quyết định 0{,}5. Xác suất dự đoán của gần như toàn bộ luồng tấn công miền đích nằm sát ngưỡng này. Các luồng đó lại rất giống nhau, vì thuộc cùng vài họ tấn công và do cùng bộ công cụ sinh ra. Vì vậy chúng không vượt ngưỡng lẻ tẻ từng luồng, mà cả một cụm lớn cùng nằm trên hoặc cùng nằm dưới ngưỡng. Recall nhảy thẳng từ $\approx$0{,}03 lên $\approx$0{,}15 mà không đi qua các giá trị trung gian.
+Sai lệch nhỏ đó trở thành hai nhóm là do ngưỡng quyết định 0{,}5. Xác suất dự đoán của gần như toàn bộ luồng tấn công miền đích nằm sát ngưỡng này. Các luồng đó lại rất giống nhau, vì thuộc cùng vài họ tấn công và do cùng bộ công cụ sinh ra. Vì vậy chúng không vượt ngưỡng lẻ tẻ từng luồng, mà cả một cụm lớn cùng nằm trên hoặc cùng nằm dưới ngưỡng. Recall chuyển ngay từ $\approx$0{,}03 lên $\approx$0{,}15 mà không đi qua các giá trị trung gian.
 
 AUC-PR xác nhận cách giải thích này, vì nó không dùng ngưỡng. AUC-PR trung bình là 0{,}4778 ở nhóm thấp và 0{,}4960 ở nhóm cao. Hai khoảng giá trị (0{,}4444--0{,}5163 và 0{,}4532--0{,}5397) chồng lên nhau trên phần lớn miền: 88\% khoảng của nhóm thấp và 73\% khoảng của nhóm cao. Kiểm định Welch trên 11 so với 7 lượt không đủ bằng chứng để nói hai nhóm khác nhau ($|t| = 1{,}30$, $\mathrm{df} \approx 9$). Khả năng xếp hạng của mô hình không đổi giữa các lượt. Chỉ vị trí của cụm luồng đó so với ngưỡng 0{,}5 là đổi.
 
@@ -455,7 +455,7 @@ AUC-PR xác nhận cách giải thích này, vì nó không dùng ngưỡng. AUC
 
 Vì vậy Bảng~\ref{tab:cross_dataset} ghi khoảng giá trị và số lượt của từng nhóm, và luận văn dùng AUC-PR làm đại lượng chính khi so sánh khác bộ. Kết luận về mức sụt giảm không phụ thuộc vào nhóm: ngay ở nhóm cao, F1 khác bộ 0{,}30 và AUC-PR 0{,}50 vẫn cách rất xa mức cùng bộ 0{,}99 và 0{,}9997.
 
-\textbf{Căn chỉnh đặc trưng không cần nhãn không thu hẹp được khoảng cách.} Nếu mức sụt giảm chỉ do hai testbed lệch thang đo thì một phép căn chỉnh tuyến tính là đủ để khắc phục. Luận văn kiểm chứng giả thuyết này bằng hai kỹ thuật thích ứng miền không giám sát kinh điển. Cả hai không dùng nhãn nào của miền đích và không huấn luyện lại bộ phân loại, đúng với tình huống một hệ đã triển khai gặp mạng mới:
+\textbf{Căn chỉnh đặc trưng không cần nhãn không thu hẹp được khoảng cách.} Nếu mức sụt giảm chỉ do hai môi trường thu thập lệch thang đo thì một phép căn chỉnh tuyến tính là đủ để khắc phục. Luận văn kiểm chứng giả thuyết này bằng hai kỹ thuật thích ứng miền không giám sát kinh điển. Cả hai không dùng nhãn nào của miền đích và không huấn luyện lại bộ phân loại, đúng với tình huống một hệ đã triển khai gặp mạng mới:
 \begin{itemize}
     \item \textbf{Chuẩn hóa theo miền}: giữ nguyên rừng cây, chỉ fit lại \texttt{StandardScaler} trên phần đặc trưng (không nhãn) của tập huấn luyện miền đích.
     \item \textbf{CORAL}~\cite{sun2016coral}: làm trắng miền đích bằng hiệp phương sai của chính nó rồi ``tô'' lại bằng hiệp phương sai miền nguồn, tức căn khớp cả moment bậc hai. Bài gốc biến đổi miền nguồn về phía miền đích rồi huấn luyện lại, còn ở đây phép biến đổi được áp dụng theo chiều ngược lại vì bộ phân loại được giữ nguyên.
@@ -475,10 +475,10 @@ Vì vậy Bảng~\ref{tab:cross_dataset} ghi khoảng giá trị và số lượ
  & Chuẩn hóa theo miền & 0{,}0000 & 0{,}1068 \\
  & CORAL & 0{,}0000 & \textbf{0{,}2496} \\ \bottomrule
 \end{tabular*}
-\tabnote{Ba dòng của mỗi chiều đến từ cùng một lượt chạy (hạt giống 42, thuộc nhóm cao, từ \texttt{cross\_dataset\_adaptation\_high\_regime.csv}) nên so sánh được với nhau. Kết quả F1 về 0 lặp lại ở cả bốn lượt chạy độc lập đã thử: ba lượt nhóm cao (F1 khi không thích ứng 0{,}2938--0{,}3001, trong đó có lượt của Bảng~\ref{tab:label_budget}) và một lượt nhóm thấp (0{,}0423, lưu tại \texttt{sweep/logs/xd\_clean\_run.log}). Sau ánh xạ CORAL, trung bình và hiệp phương sai của miền đích khớp miền nguồn với sai số tương đối $4\times10^{-12}$.}
+\tabnote{Ba dòng của mỗi chiều đến từ cùng một lượt chạy (hạt giống 42, thuộc nhóm cao) nên so sánh được với nhau. Kết quả F1 về 0 lặp lại ở cả bốn lượt chạy độc lập đã thử: ba lượt nhóm cao (F1 khi không thích ứng 0{,}2938--0{,}3001, trong đó có lượt của Bảng~\ref{tab:label_budget}) và một lượt nhóm thấp (0{,}0423, lưu tại \texttt{sweep/logs/xd\_clean\_run.log}). Sau ánh xạ CORAL, trung bình và hiệp phương sai của miền đích khớp miền nguồn với sai số tương đối $4\times10^{-12}$.}
 \end{table}
 
-Bảng~\ref{tab:cross_adapt} cho thấy cả hai kỹ thuật đều đưa F1 về 0: sau khi căn chỉnh, mô hình gần như ngừng báo tấn công. Kết quả này bác bỏ giả thuyết ``chỉ lệch thang đo''. Nếu hai miền chỉ khác nhau ở trung bình và hiệp phương sai (moment bậc một và bậc hai) thì hai phép căn chỉnh này đã đủ. Phần khác biệt thực sự nằm ở phân phối có điều kiện, tức ở chỗ điều gì làm một luồng trở thành độc hại, và hai testbed còn dùng bộ công cụ tấn công không trùng nhau.
+Bảng~\ref{tab:cross_adapt} cho thấy cả hai kỹ thuật đều đưa F1 về 0: sau khi căn chỉnh, mô hình gần như ngừng báo tấn công. Kết quả này bác bỏ giả thuyết ``chỉ lệch thang đo''. Nếu hai miền chỉ khác nhau ở trung bình và hiệp phương sai (moment bậc một và bậc hai) thì hai phép căn chỉnh này đã đủ. Phần khác biệt thực sự nằm ở phân phối có điều kiện, tức ở chỗ điều gì làm một luồng trở thành độc hại, và hai môi trường thu thập còn dùng bộ công cụ tấn công không trùng nhau.
 
 Có một chi tiết đáng chú ý. Ở chiều 2018$\rightarrow$2017, CORAL nâng AUC-PR từ 0{,}1791 lên 0{,}2496 trong khi F1 vẫn bằng 0. Phép căn chỉnh có làm thứ tự xếp hạng tốt lên, nhưng ngưỡng quyết định 0{,}5 học từ miền nguồn không còn hiệu lực trong không gian đặc trưng đã đổi. Với triển khai thực tế, thích ứng miền cho \ac{ids} vì vậy không thể dừng ở căn chỉnh đặc trưng mà phải kèm hiệu chỉnh lại ngưỡng trên miền đích.
 
@@ -507,7 +507,28 @@ Hai cấu hình được so sánh: gộp dữ liệu nguồn với 1\% nhãn đ�
 
 Có hai kết quả. Thứ nhất, \textbf{khoảng 19 nghìn luồng có nhãn là đủ}: F1 tăng từ 0{,}29 lên 0{,}92 ở chiều 2017$\rightarrow$2018 và từ 0{,}06 lên 0{,}99 ở chiều ngược lại. Mạng mới không khó phát hiện. Cái không chuyển sang được là kiến thức của mô hình cũ.
 
-Thứ hai, và bất ngờ hơn, \textbf{dữ liệu miền nguồn không những vô ích mà còn có hại}. Ở chiều 2017$\rightarrow$2018, chỉ dùng 19 nghìn luồng có nhãn của miền đích cho F1 0{,}9223. Gộp thêm 1{,}79 triệu luồng có nhãn của miền nguồn kéo F1 xuống 0{,}8034 và recall từ 0{,}92 xuống 0{,}68. Chiều ngược lại cùng xu hướng (0{,}9897 so với 0{,}9607). Dữ liệu nguồn nhiều áp đảo nên kéo mô hình về những mẫu hình đặc thù của testbed cũ, lấn át phần dữ liệu đích ít nhưng đúng phân phối.
+Thứ hai, và bất ngờ hơn, \textbf{dữ liệu miền nguồn không những vô ích mà còn có hại}. Ở chiều 2017$\rightarrow$2018, chỉ dùng 19 nghìn luồng có nhãn của miền đích cho F1 0{,}9223. Gộp thêm 1{,}79 triệu luồng có nhãn của miền nguồn kéo F1 xuống 0{,}8034 và recall từ 0{,}92 xuống 0{,}68. Chiều ngược lại cùng xu hướng (0{,}9897 so với 0{,}9607). Dữ liệu nguồn chiếm số lượng áp đảo nên kéo mô hình về những mẫu hình đặc thù của môi trường thu thập cũ, lấn át phần dữ liệu đích ít nhưng đúng phân phối.
+
+\textbf{Chỉ hiệu chỉnh lại ngưỡng trên miền đích.} Phần phân tích ở trên cho thấy F1 khác bộ thấp phần lớn vì ngưỡng 0{,}5 không còn phù hợp, nên một cách rẻ hơn huấn luyện lại là giữ nguyên mô hình nguồn và chỉ chọn lại ngưỡng. Thí nghiệm này dùng đúng mẫu 1\% có nhãn ở trên (19.276 luồng của CSE-CIC-IDS2018 và 18.011 luồng của CICIDS2017, lấy từ tập huấn luyện của miền đích) để chọn ngưỡng cho F1 cao nhất, rồi áp ngưỡng đó lên tập kiểm tra của miền đích. Mô hình nguồn không bị huấn luyện lại. Thí nghiệm chạy với hai hạt giống. Lượt thứ ba bị dừng do lỗi kết nối nội bộ của Spark nên không được tính. Kết quả ở Bảng~\ref{tab:target_threshold}.
+
+\begin{table}[htbp]
+\centering
+\caption[Hiệu chỉnh lại ngưỡng quyết định trên miền đích]{Hiệu chỉnh lại ngưỡng quyết định trên miền đích bằng mẫu 1\% có nhãn, mô hình nguồn giữ nguyên (hai hạt giống)}
+\label{tab:target_threshold}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Chiều} & \textbf{Hạt giống} & \textbf{AUC-PR} & \textbf{\shortstack{F1\\(ngưỡng 0{,}5)}} & \textbf{\shortstack{Ngưỡng\\chọn}} & \textbf{\shortstack{F1 / precision / recall\\(ngưỡng chọn)}} \\ \midrule
+2017$\rightarrow$2018 & 101 & 0{,}488 & 0{,}030 & 0{,}109 & 0{,}501 / 0{,}534 / 0{,}472 \\
+2017$\rightarrow$2018 & 202 & 0{,}436 & 0{,}030 & 0{,}022 & 0{,}472 / 0{,}330 / 0{,}824 \\ \midrule
+2018$\rightarrow$2017 & 101 & 0{,}157 & 0{,}060 & 0{,}043 & 0{,}284 / 0{,}166 / 0{,}971 \\
+2018$\rightarrow$2017 & 202 & 0{,}190 & 0{,}047 & 0{,}145 & 0{,}323 / 0{,}224 / 0{,}575 \\
+\bottomrule
+\end{tabular*}
+\tabnote{Ngưỡng được chọn trên mẫu 1\% có nhãn của tập huấn luyện miền đích, đánh giá trên tập kiểm tra miền đích. Cùng cấu hình rừng ngẫu nhiên và 75 đặc trưng chung như Bảng~\ref{tab:cross_dataset}. Ở cả hai hạt giống, F1 tại ngưỡng 0{,}5 đều thuộc nhóm thấp.}
+\end{table}
+
+{\sloppy Hiệu chỉnh ngưỡng cải thiện rõ: F1 tăng từ khoảng 0{,}03 lên 0{,}47--0{,}50 ở chiều 2017$\rightarrow$2018 và từ khoảng 0{,}05 lên 0{,}28--0{,}32 ở chiều ngược lại, tức cao hơn mọi lượt ở Bảng~\ref{tab:cross_dataset}. Điều này xác nhận ngưỡng 0{,}5 là một phần nguyên nhân của mức sụt giảm. Tuy vậy, với cùng 1\% dữ liệu có nhãn, huấn luyện lại cho F1 0{,}92 và 0{,}99, cao hơn hẳn. Ngưỡng tối ưu cũng dao động mạnh giữa hai hạt giống (0{,}022 và 0{,}109 ở chiều thứ nhất, 0{,}043 và 0{,}145 ở chiều thứ hai) và đánh đổi precision với recall rất khác nhau, nên không có một ngưỡng chung dùng được cho mọi lượt. Hiệu chỉnh ngưỡng vì vậy chỉ là giải pháp tạm khi chưa kịp huấn luyện lại, không thay được việc huấn luyện lại.\par}
 
 Khuyến nghị triển khai rút ra từ đây rất cụ thể. Khi đưa hệ thống sang một mạng mới, không nên dùng lại mô hình cũ hay gộp dữ liệu cũ vào. Nên gán nhãn một lượng nhỏ lưu lượng tại chỗ (cỡ 1\%, tương đương vài giờ công của một phân tích viên) rồi huấn luyện lại từ đầu. Kết quả này cũng giải thích vì sao hai kỹ thuật không giám sát ở trên thất bại: khoảng cách giữa hai miền nằm ở chính ranh giới quyết định chứ không ở một phép biến đổi tuyến tính của không gian đặc trưng, và ranh giới đó chỉ học được từ nhãn của miền đích.
 
@@ -517,7 +538,7 @@ Phân loại nhị phân (Benign/Attack) trên CICIDS2017 vốn dễ tách. Đ�
 
 \begin{table}[htbp]
 \centering
-\caption[Hiệu năng theo từng lớp tấn công]{Hiệu năng theo từng lớp tấn công, Random Forest dùng toàn bộ đặc trưng (từ \texttt{per\_class\_metrics.csv})}
+\caption[Hiệu năng theo từng lớp tấn công]{Hiệu năng theo từng lớp tấn công, Random Forest dùng toàn bộ đặc trưng}
 \label{tab:per_class}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
@@ -542,7 +563,7 @@ Heartbleed                   & 3       & 1{,}0000 & 1{,}0000 & 1{,}0000 \\ \midr
 \end{tabular*}
 \end{table}
 
-\begin{figure}[!t]
+\begin{figure}[!tbp]
     \centering
     \IfFileExists{img/confusion_matrix.png}{\includegraphics[width=0.95\textwidth]{img/confusion_matrix.png}}{\fbox{\parbox{0.66\textwidth}{\centering\vspace{1.4cm}\ph{Ma trận nhầm lẫn đa lớp --- chạy ml\_09\_multiclass\_eval.py}\vspace{1.4cm}}}}
     \caption{Ma trận nhầm lẫn đa lớp theo loại tấn công, Random Forest dùng toàn bộ đặc trưng (chuẩn hóa theo hàng)}
@@ -558,13 +579,12 @@ Kiểu thứ hai nguy hiểm hơn: lọt hẳn thành Benign. Toàn bộ 6/6 m�
 Có ba nguyên nhân:
 \begin{itemize}
     \item \textbf{Mất cân bằng cực đoan}: mỗi lớp hiếm chỉ có 6--311 mẫu so với 380.119 mẫu Benign, nên gần như không có vùng quyết định riêng.
-    \item \textbf{Loại \texttt{destination\_port}}: ảnh hưởng nặng nhất đến nhóm tấn công web. Khi mất ``lối tắt'' cổng 80, các luồng HTTP tấn công (request/response ngắn) có đặc trưng hành vi rất gần lưu lượng duyệt web thường và gần lẫn nhau. Recall 0{,}027 của XSS vì vậy là con số trung thực, thay cho con số đẹp nhờ rò rỉ.
-    \item \textbf{Bot giống Benign về bản chất}: các luồng beaconing C\&C nhỏ và đều đặn, giống lưu lượng nền khi không còn định danh cổng/dịch vụ.
+    \item \textbf{Loại \texttt{destination\_port}}: ảnh hưởng nặng nhất đến nhóm tấn công web. Khi mất ``lối tắt'' cổng 80, các luồng HTTP tấn công (request/response ngắn) có đặc trưng hành vi rất gần lưu lượng duyệt web thường và gần lẫn nhau. Recall 0{,}027 của XSS vì vậy là con số trung thực, thay cho con số cao giả tạo do rò rỉ.
+    \item \textbf{Bot giống Benign về bản chất}: các luồng gửi tín hiệu định kỳ (beaconing) về máy chủ C\&C, nhỏ và đều đặn, giống lưu lượng nền khi không còn định danh cổng/dịch vụ.
 \end{itemize}
 
-Các nguyên nhân này dẫn thẳng tới các hướng phát triển: xử lý mất cân bằng có chủ đích (tăng cường/oversampling lớp hiếm), bổ sung đặc trưng chuỗi thời gian cho hành vi beaconing, và kiểm chứng liên bộ dữ liệu (Mục~\ref{sec:cross-dataset}).
+Các nguyên nhân này dẫn thẳng tới các hướng phát triển: xử lý mất cân bằng có chủ đích (tăng cường/oversampling lớp hiếm), bổ sung đặc trưng chuỗi thời gian cho hành vi gửi tín hiệu định kỳ, và kiểm chứng liên bộ dữ liệu (Mục~\ref{sec:cross-dataset}).
 
-\clearpage
 \section{Thực nghiệm và đánh giá hiệu năng mô hình trên Jetson Orin Nano Super}
 
 Trong phần này, luận văn đề xuất xây dựng một hệ thống phát hiện xâm nhập mạng \ac{ids} phân tán triển khai trên một cụm \textbf{hai thiết bị biên NVIDIA Jetson Orin Nano Super}~\cite{nvidia2019jetson} nhằm đánh giá khả năng hoạt động trong môi trường tài nguyên hạn chế. Đây là hướng tiếp cận điện toán biên đưa phân tích về gần nguồn dữ liệu để giảm băng thông và thời gian phản hồi \cite{shi2016edge,hamdan2020edge}, trong khi các nghiên cứu IDS biên trước đây chủ yếu đánh giá suy luận đơn nút \cite{sforzin2016rpids}. Hệ thống được thiết kế theo kiến trúc xử lý dữ liệu thời gian thực hai tầng: một cổng lọc bất thường (anomaly gate) bằng autoencoder nhẹ lọc bớt lưu lượng bình thường trên Jetson~\#1, và một bộ phân loại PySpark \texttt{PipelineModel} chỉ xử lý các luồng nghi vấn trên Jetson~\#2. Hạ tầng trung tâm (Apache Kafka cho truyền tải thông điệp, PostgreSQL để quản lý dữ liệu, InfluxDB để lưu chỉ số hiệu năng theo thời gian, Grafana để trực quan hóa và Mailtrap để kiểm thử cảnh báo qua email) chạy trên một máy chủ điều phối.
@@ -587,7 +607,7 @@ Trong hệ thống phát hiện xâm nhập mạng \ac{ids} được đề xuấ
 
     \item \textbf{InfluxDB} -- Là cơ sở dữ liệu chuỗi thời gian (Time-Series Database), tối ưu cho việc lưu trữ và truy vấn các chỉ số theo thời gian. Hệ thống sử dụng InfluxDB để ghi nhận các thông số hiệu năng như thời gian suy luận, mức sử dụng CPU, bộ nhớ và thông lượng xử lý.
 
-    \item \textbf{Grafana} -- Là nền tảng trực quan hóa dữ liệu mã nguồn mở, cho phép xây dựng các dashboard theo thời gian thực. Grafana kết nối với InfluxDB và PostgreSQL để hiển thị tình trạng hoạt động của hệ thống \ac{ids} cũng như thống kê các sự kiện tấn công.
+    \item \textbf{Grafana} -- Là nền tảng trực quan hóa dữ liệu mã nguồn mở, cho phép xây dựng các bảng điều khiển (dashboard) theo thời gian thực. Grafana kết nối với InfluxDB và PostgreSQL để hiển thị tình trạng hoạt động của hệ thống \ac{ids} cũng như thống kê các sự kiện tấn công.
 
     \item \textbf{Mailtrap} -- Là công cụ kiểm thử email trong môi trường giả lập. Trong giai đoạn thực nghiệm, Mailtrap được sử dụng để kiểm tra cơ chế gửi cảnh báo khi hệ thống phát hiện lưu lượng mạng bất thường trước khi triển khai môi trường thực tế.
 
@@ -645,7 +665,7 @@ Hệ thống phát hiện xâm nhập được thiết kế theo kiến trúc x�
     Jetson~\#2 đảm nhận vai trò \texttt{classifier}: tải mô hình PySpark \texttt{PipelineModel} (với tập đặc trưng SHAP Top-30 đã chọn) và phân loại các luồng nghi vấn thành \textit{Benign} hoặc \textit{Attack}. Vector đầu vào khi triển khai gồm đúng 30 đặc trưng SHAP Top-30 của pha huấn luyện loại trừ rò rỉ: các cột cổng (\texttt{destination\_port}, \texttt{source\_port}) đã bị loại trước khi xếp hạng (Mục~\ref{sec:leakage_analysis}). Random Forest triển khai (200 cây, độ sâu 15, huấn luyện trên toàn bộ tập huấn luyện) đạt F1 0{,}9959 trên tập kiểm tra, khớp với kết quả 0{,}9955 ở pha huấn luyện phân tán (Bảng~\ref{tab:summary_comparison}).
 
     \item \textbf{Gom lô có giới hạn thời gian}:
-    Cả cổng lọc (Jetson~\#1) và bộ phân loại (Jetson~\#2) đều dùng cùng một cơ chế: Kafka Consumer gom luồng vào bộ đệm, và một lô được xử lý khi đủ 20 luồng hoặc khi luồng cũ nhất trong lô đã chờ 1\,giây, tùy điều kiện nào đến trước (tham số \texttt{EDGE\_BATCH\_SIZE} = 20, \texttt{EDGE\_BATCH\_MAX\_WAIT\_S} = 1). Đây là cơ chế duy nhất được dùng trong mọi phép đo triển khai ở chương này; mô tả ở Mục~\ref{sec:edge_deploy} là cùng cơ chế. Nếu không có giới hạn này, bộ phân loại (chỉ nhận khoảng 11\% lưu lượng sau cổng lọc) có thể giữ một lô dở dang chứa luồng tấn công trong thời gian không xác định.
+    Cả cổng lọc (Jetson~\#1) và bộ phân loại (Jetson~\#2) đều dùng cùng một cơ chế: Kafka Consumer gom luồng vào bộ đệm, và một lô được xử lý khi đủ 20 luồng hoặc khi luồng cũ nhất trong lô đã chờ 1\,giây, tùy điều kiện nào đến trước (tham số \texttt{EDGE\_BATCH\_SIZE} = 20, \texttt{EDGE\_BATCH\_MAX\_WAIT\_S} = 1). Đây là cơ chế duy nhất được dùng trong mọi phép đo triển khai ở chương này, và cũng là cơ chế được mô tả ở Mục~\ref{sec:edge_deploy}. Nếu không có giới hạn này, bộ phân loại (chỉ nhận khoảng 11\% lưu lượng sau cổng lọc) có thể giữ một lô dở dang chứa luồng tấn công trong thời gian không xác định.
 
     \item \textbf{Ghi nhận hiệu năng}:
     Mỗi nút ghi nhận thời gian dự đoán/mẫu, mức sử dụng CPU/RAM/nhiệt độ và thông lượng (gắn nhãn theo \texttt{EDGE\_NODE\_ID}) và lưu các chỉ số này vào InfluxDB.
@@ -654,13 +674,13 @@ Hệ thống phát hiện xâm nhập được thiết kế theo kiến trúc x�
     Kết quả dự đoán và sự kiện tấn công được lưu vào PostgreSQL. Khi phát hiện lưu lượng bất thường, hệ thống kích hoạt cảnh báo qua Email/\allowbreak Webhook (Mailtrap, Slack trong môi trường kiểm thử) từ một nút chính được chỉ định để tránh trùng lặp.
 
     \item \textbf{Trực quan hóa và giám sát}:
-    Grafana truy xuất dữ liệu từ InfluxDB và PostgreSQL để xây dựng dashboard theo thời gian thực, giám sát trạng thái hệ thống và thống kê các sự kiện tấn công.
+    Grafana truy xuất dữ liệu từ InfluxDB và PostgreSQL để xây dựng bảng điều khiển theo thời gian thực, giám sát trạng thái hệ thống và thống kê các sự kiện tấn công.
 
 \end{enumerate}
 
 \textbf{Ba chế độ triển khai phân tán.} Cụm hai Jetson hỗ trợ ba chế độ, lựa chọn theo ràng buộc tải và độ trễ:
 \begin{itemize}
-    \item \textbf{Chế độ A -- Pipeline split} (khuyến nghị): Jetson~\#1 = cổng lọc bất thường (anomaly gate), Jetson~\#2 = bộ phân loại (classifier) (như mô tả trên), giúp giảm tải Spark nhờ lọc lưu lượng bình thường sớm.
+    \item \textbf{Chế độ A -- Pipeline split} (khuyến nghị): Jetson~\#1 = cổng lọc bất thường (anomaly gate), Jetson~\#2 = bộ phân loại (như mô tả trên), giúp giảm tải Spark nhờ lọc lưu lượng bình thường sớm.
     \item \textbf{Chế độ B -- Mở rộng theo chiều ngang (Horizontal scaling)}: cả hai Jetson chạy pipeline đầy đủ trong cùng một nhóm tiêu thụ (consumer group) của Kafka nhằm tăng thông lượng.
     \item \textbf{Chế độ C -- Spark cluster}: máy chủ MacBook làm Spark master, hai Jetson làm worker, phân tán suy luận Spark trên cụm. Nhất quán với nguyên tắc ở mục Môi trường thực nghiệm, MacBook chỉ đảm nhận điều phối (master), không chạy executor. Toàn bộ tính toán suy luận vẫn nằm trên hai Jetson.
 \end{itemize}
@@ -673,7 +693,7 @@ Ngưỡng được chọn theo phân vị (quantile) của sai số tái tạo, 
 
 Hệ thống triển khai dùng quantile 0{,}995, cố định trước khi đo. Ở điểm này cổng lọc chuyển tiếp 68{,}1\% luồng tấn công sang bộ phân loại, chỉ chuyển nhầm 0{,}49\% luồng benign và bỏ qua 89{,}4\% lưu lượng. Đây là cái giá của việc giảm tải, và là lý do đường đánh đổi được báo cáo đầy đủ: hạ quantile xuống 0{,}90 nâng recall của cổng lọc lên 84{,}5\% nhưng chuyển nhầm 10\% luồng benign sang bộ phân loại.
 
-\textbf{Lý do chọn quantile 0{,}995.} Ngưỡng được cố định trước khi đo theo hai tiêu chí. Thứ nhất, phần lưu lượng phải qua bộ phân loại PySpark, tầng chậm nhất của hệ thống (Bảng~\ref{tab:engines_thesis}), cần nhỏ: ở 0{,}995 cổng lọc chỉ chuyển tiếp khoảng 10{,}6\% lưu lượng ($100\% - 89{,}37\%$) và chỉ 0{,}49\% luồng benign, tức khoảng 1 trên 200 luồng bình thường. Thứ hai, 0{,}995 là mức cao nhất trước khi recall của cổng lọc sụt mạnh: đi từ 0{,}995 lên 0{,}999, recall giảm từ 68{,}1\% xuống 39{,}8\% trong khi phần lưu lượng được bỏ qua chỉ tăng thêm 4{,}6 điểm phần trăm. Bảng~\ref{tab:gate_oc} cũng cho thấy ngưỡng này không phải tối ưu cho recall: hạ xuống 0{,}99 tăng recall thêm 4{,}3 điểm phần trăm (72{,}4\%) mà phần lưu lượng chuyển tiếp chỉ tăng từ 10{,}6\% lên 11{,}7\%. Vì vậy, khi ưu tiên phát hiện hơn giảm tải, nên chọn 0{,}99 hoặc 0{,}975. Luận văn giữ 0{,}995 cho mọi phép đo để các chế độ triển khai được so sánh trên cùng một điểm vận hành. Thông lượng của hệ thống ở các ngưỡng thấp hơn chưa được đo trên bo mạch.
+\textbf{Lý do chọn quantile 0{,}995.} Ngưỡng được cố định trước khi đo theo hai tiêu chí. Thứ nhất, phần lưu lượng phải qua bộ phân loại PySpark, tầng chậm nhất của hệ thống (Bảng~\ref{tab:engines_thesis}), cần nhỏ: ở 0{,}995 cổng lọc chỉ chuyển tiếp khoảng 10{,}6\% lưu lượng ($100\% - 89{,}37\%$) và chỉ 0{,}49\% luồng benign, tức khoảng 1 trên 200 luồng bình thường. Thứ hai, 0{,}995 là mức cao nhất trước khi recall của cổng lọc sụt mạnh: đi từ 0{,}995 lên 0{,}999, recall giảm từ 68{,}1\% xuống 39{,}8\% trong khi phần lưu lượng được bỏ qua chỉ tăng thêm 4{,}6 điểm phần trăm. Bảng~\ref{tab:gate_oc} cũng cho thấy ngưỡng này không phải tối ưu cho recall: hạ xuống 0{,}99 tăng recall thêm 4{,}3 điểm phần trăm (72{,}4\%) mà phần lưu lượng chuyển tiếp chỉ tăng từ 10{,}6\% lên 11{,}7\%. Vì vậy, khi ưu tiên phát hiện hơn giảm tải, nên chọn 0{,}99 hoặc 0{,}975. Luận văn giữ 0{,}995 cho mọi phép đo để các chế độ triển khai được so sánh trên cùng một điểm vận hành. Thông lượng ở các ngưỡng thấp hơn chưa được đo trên bo mạch. Bảng~\ref{tab:gate_threshold_tp} (Mục~\ref{sec:error_analysis}) ước tính nó cùng recall của cả hệ thống theo từng ngưỡng.
 
 Luồng phát lại khi triển khai là 10.000 luồng lấy ngẫu nhiên từ chính tập kiểm tra này (\texttt{seed}=42, 15{,}2\% tấn công). Vì vậy các con số thực đo (bỏ qua 88{,}8\%, recall tấn công 70{,}0\% ở chế độ A, Bảng~\ref{tab:edge_modes}) khớp với điểm vận hành của bảng.
 
@@ -704,7 +724,7 @@ Triển khai trên thiết bị biên đặt ra các ràng buộc về tài nguy
     \item \textbf{Random Forest} -- Đại diện cho phương pháp Bagging, sử dụng ensemble 200 cây song song.
 \end{enumerate}
 
-\ac{xgb} đạt F1 ngoại tuyến cao nhất trên SHAP Top-30 (0{,}9970, Bảng~\ref{tab:summary_comparison}, so với 0{,}9955 của Random Forest, Bảng~\ref{tab:rf_vs_shap}) nhưng không được đưa vào nhóm ứng viên. Spark ML không có sẵn \ac{xgb}: tích hợp \ac{xgb} của Spark là một thư viện ngoài, cần thêm thư viện native khi nạp mô hình, trong khi ba mô hình trên là estimator gốc của Spark ML nên \texttt{PipelineModel} xuất ra nạp được thẳng trên bo mạch ARM64. Mức chênh F1 khoảng 0{,}0015 không đủ bù cho rủi ro triển khai đó.
+\ac{xgb} đạt F1 ngoại tuyến cao nhất trên SHAP Top-30 (0{,}9970, Bảng~\ref{tab:summary_comparison}, so với 0{,}9955 của Random Forest, Bảng~\ref{tab:rf_vs_shap}) nhưng không được đưa vào nhóm ứng viên. Spark ML không có sẵn \ac{xgb}: tích hợp \ac{xgb} của Spark là một thư viện ngoài, cần thêm thư viện biên dịch sẵn (native) khi nạp mô hình, trong khi ba mô hình trên là estimator gốc của Spark ML nên \texttt{PipelineModel} xuất ra nạp được thẳng trên bo mạch ARM64. Mức chênh F1 khoảng 0{,}0015 không đủ bù cho rủi ro triển khai đó.
 
 Cả ba mô hình đều được huấn luyện trên một danh sách SHAP Top-30 và triển khai dưới dạng PySpark PipelineModel. Lưu ý về phạm vi: phép so sánh ba ứng viên (Bảng~\ref{tab:edge_training} và~\ref{tab:edge_benchmark}) được thực hiện ở giai đoạn đầu, với danh sách đặc trưng xếp hạng \emph{trước} khi áp dụng quy trình loại trừ rò rỉ (29 đặc trưng, chỉ trùng 15 với SHAP Top-30 hiện tại). Kết quả so sánh tương đối giữa ba mô hình vẫn là căn cứ chọn Random Forest, nhưng mô hình thực sự triển khai đã được huấn luyện lại trên SHAP Top-30 loại trừ rò rỉ (F1 0{,}9959), và mọi số đo hệ thống từ Mục~\ref{sec:engine-baseline-thesis} trở đi là của mô hình huấn luyện lại này.
 
@@ -778,11 +798,11 @@ Về tiêu chí nhận biết ràng buộc biên (edge-aware), ba mô hình ứn
 
 \subsection{Kết quả đo hiệu năng (benchmark) trên Jetson Orin Nano Super}
 
-Bảng~\ref{tab:edge_benchmark} trình bày kết quả đo hiệu năng (benchmark) trên Jetson Orin Nano Super ở giai đoạn chọn mô hình (07/2026). \textbf{Cách đo.} Ba mô hình ứng viên ở Bảng~\ref{tab:edge_training} được đo lần lượt trên một bo mạch, trong cùng một phiên Spark cục bộ (\texttt{local[2]}). Mỗi mô hình chấm 500 vector đặc trưng sinh ngẫu nhiên (phân bố đều), theo lô 10 vector; 30 vector đầu dùng để khởi động (warm-up) và không được tính. Mỗi mô hình đo một lượt. \emph{Độ trễ suy luận} là thời gian xử lý một lô 10 vector (dựng Spark DataFrame, \texttt{transform} và \texttt{count()}), các phân vị p50/p95 lấy trên 50 lô; không gồm thời gian chờ hàng đợi Kafka hay chờ gom lô. \emph{Thông lượng} bằng 500 chia cho tổng thời gian đo. CPU và RAM là mức sử dụng trung bình của toàn bo trong lúc đo. \textbf{Lưu ý khi đọc bảng.} Phép đo kết thúc bằng \texttt{count()}, mà Spark có thể đếm số dòng mà không cần tính cột dự đoán. Vì vậy số liệu chủ yếu phản ánh chi phí dựng DataFrame và lập kế hoạch truy vấn, chưa phản ánh đầy đủ chi phí duyệt cây, và chỉ dùng để \emph{so sánh tương đối} ba mô hình trong cùng điều kiện. Các phép đo về sau (Bảng~\ref{tab:engines_thesis}--\ref{tab:edge_modes}) dùng luồng thật phát lại và kết thúc bằng \texttt{collect()} trên cột dự đoán, nên phản ánh đúng chi phí suy luận. Đây là lý do chính khiến PySpark ở Bảng~\ref{tab:engines_thesis} chỉ đạt 1{,}4 luồng/giây với cùng lô 10 luồng, thay vì khoảng 27 mẫu/giây như ở bảng này. Số liệu vận hành của hệ thống được lấy từ các bảng sau, không lấy từ Bảng~\ref{tab:edge_benchmark}.
+Bảng~\ref{tab:edge_benchmark} trình bày kết quả đo hiệu năng (benchmark) trên Jetson Orin Nano Super ở giai đoạn chọn mô hình (07/2026). \textbf{Cách đo.} Ba mô hình ứng viên ở Bảng~\ref{tab:edge_training} được đo lần lượt trên một bo mạch, trong cùng một phiên Spark cục bộ (\texttt{local[2]}). Mỗi mô hình chấm 500 vector đặc trưng sinh ngẫu nhiên (phân bố đều), theo lô 10 vector. 30 vector đầu dùng để khởi động (warm-up) và không được tính. Mỗi mô hình đo một lượt. \emph{Độ trễ suy luận} là thời gian xử lý một lô 10 vector (dựng Spark DataFrame, \texttt{transform} và \texttt{count()}), các phân vị p50/p95 lấy trên 50 lô, không gồm thời gian chờ hàng đợi Kafka hay chờ gom lô. \emph{Thông lượng} bằng 500 chia cho tổng thời gian đo. CPU và RAM là mức sử dụng trung bình của toàn bo trong lúc đo. \textbf{Lưu ý khi đọc bảng.} Phép đo kết thúc bằng \texttt{count()}, mà Spark có thể đếm số dòng mà không cần tính cột dự đoán. Vì vậy số liệu chủ yếu phản ánh chi phí dựng DataFrame và lập kế hoạch truy vấn, chưa phản ánh đầy đủ chi phí duyệt cây, và chỉ dùng để \emph{so sánh tương đối} ba mô hình trong cùng điều kiện. Các phép đo về sau (Bảng~\ref{tab:engines_thesis}--\ref{tab:edge_modes}) dùng luồng thật phát lại và kết thúc bằng \texttt{collect()} trên cột dự đoán, nên phản ánh đúng chi phí suy luận. Đây là lý do chính khiến PySpark ở Bảng~\ref{tab:engines_thesis} chỉ đạt 1{,}4 luồng/giây với cùng lô 10 luồng, thay vì khoảng 27 mẫu/giây như ở bảng này. Số liệu vận hành của hệ thống được lấy từ các bảng sau, không lấy từ Bảng~\ref{tab:edge_benchmark}.
 
 \begin{table}[htbp]
 \centering
-\caption[So sánh hiệu năng ba mô hình ứng viên trên Jetson Orin Nano Super]{So sánh hiệu năng ba mô hình ứng viên trên Jetson Orin Nano Super (giai đoạn chọn mô hình: một lượt đo, 500 vector ngẫu nhiên, lô 10, độ trễ theo lô kết thúc bằng \texttt{count()}, không gồm thời gian chờ hàng đợi; chỉ dùng để so sánh tương đối)}
+\caption[So sánh hiệu năng ba mô hình ứng viên trên Jetson Orin Nano Super]{So sánh hiệu năng ba mô hình ứng viên trên Jetson Orin Nano Super (giai đoạn chọn mô hình: một lượt đo, 500 vector ngẫu nhiên, lô 10, độ trễ theo lô kết thúc bằng \texttt{count()}, không gồm thời gian chờ hàng đợi, chỉ dùng để so sánh tương đối)}
 \label{tab:edge_benchmark}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
@@ -807,7 +827,7 @@ Hình~\ref{fig:benchmark_comparison} minh họa trực quan sự khác biệt gi
     \label{fig:benchmark_comparison}
 \end{figure}
 
-Kết quả benchmark cho thấy sự đánh đổi rõ ràng giữa các chỉ số:
+Kết quả đo hiệu năng cho thấy sự đánh đổi rõ ràng giữa các chỉ số:
 
 \begin{itemize}
     \item \textbf{Random Forest} thắng ở cả ba chỉ số vận hành quan trọng nhất đối với phát hiện xâm nhập thời gian thực: thông lượng cao nhất (26{,}8 mẫu/giây), độ trễ p95 thấp nhất (397\,ms) và CPU thấp nhất (35{,}2\%), nhờ Spark song song hóa tốt trên nhiều cây. Cái giá phải trả là RAM cao nhất (27{,}5\%) và mô hình lớn nhất ($\approx$4{,}4\,MB).
@@ -828,24 +848,24 @@ Hình~\ref{fig:model_tradeoff} thể hiện sự đánh đổi đa chiều giữ
 \begin{enumerate}
     \item \textbf{Hiệu năng xử lý thời gian thực}: thông lượng cao nhất (26{,}8 mẫu/giây) và độ trễ p95 thấp nhất (397\,ms) trong phép so sánh tương đối ở Bảng~\ref{tab:edge_benchmark}. Với \ac{ids}, độ trễ dự đoán là ràng buộc trực tiếp: một mô hình nhỏ nhưng chậm hơn 35\% về p95 sẽ kéo dài cửa sổ mà tấn công chưa bị chặn.
     \item \textbf{Chất lượng phát hiện}: cao nhất trong ba mô hình ứng viên ở cả hai phép đo: F1 0{,}9955 trên đánh giá ngoại tuyến đầy đủ (Bảng~\ref{tab:rf_vs_shap}) và 0{,}9826 ở bản xuất ứng viên (Bảng~\ref{tab:edge_training}). Bản huấn luyện lại trên SHAP Top-30 loại trừ rò rỉ để triển khai đạt F1 0{,}9959.
-    \item \textbf{Tương thích nền tảng}: Random Forest là estimator gốc của Spark ML. Nhờ vậy \texttt{PipelineModel} xuất ra nạp được trực tiếp trên bo mạch ARM64, không cần các thư viện native mà tích hợp \ac{xgb} của Spark đòi hỏi.
+    \item \textbf{Tương thích nền tảng}: Random Forest là estimator gốc của Spark ML. Nhờ vậy \texttt{PipelineModel} xuất ra nạp được trực tiếp trên bo mạch ARM64, không cần các thư viện biên dịch sẵn mà tích hợp \ac{xgb} của Spark đòi hỏi.
 \end{enumerate}
 
 Đánh đổi được chấp nhận là mức tiêu thụ bộ nhớ: Random Forest dùng 27{,}5\% RAM so với 21{,}9\% của Decision Tree và mô hình nặng $\approx$4{,}4\,MB so với 0{,}05\,MB. Trên bo mạch 8\,GB, khoảng chênh này vẫn còn dư địa lớn, nên bộ nhớ không phải là ràng buộc quyết định. Decision Tree vẫn là phương án dự phòng hợp lý nếu triển khai xuống các thiết bị \ac{iot} eo hẹp bộ nhớ hơn.
 
-\subsection{So sánh engine suy luận: chi phí của việc đồng nhất stack}
+\subsection{So sánh công cụ suy luận: chi phí của việc đồng nhất nền tảng}
 \label{sec:engine-baseline-thesis}
-Luận văn triển khai mô hình dưới dạng \texttt{PipelineModel} của Spark để đồng nhất với pha huấn luyện phân tán: cùng một stack vừa huấn luyện trên cụm vừa suy luận trên thiết bị. Để định lượng chi phí của sự đồng nhất này, luận văn chạy \emph{cùng một} rừng ngẫu nhiên đã triển khai (cùng 200 cây, cùng 30 đặc trưng) qua ba engine suy luận của chính hệ thống biên: PySpark (bản triển khai), NumPy (duyệt cây trực tiếp trên mảng, không JVM) và ONNX Runtime (CPU execution provider). Hai bản NumPy và ONNX được xuất từ chính mô hình Spark, và cả ba engine cho dự đoán trùng nhau 100\% trên 1.000 luồng phát lại, nên độ chính xác là như nhau và phép so sánh chỉ đo chi phí suy luận. Phép đo chạy trên nút phân loại với lô 10 luồng (\texttt{benchmark\_same\_forest.py}). Năng lượng báo cáo là phần hoạt động, đã trừ công suất nghỉ. Kết quả (Bảng~\ref{tab:engines_thesis}) cho thấy chi phí JVM/Spark rất lớn trên bo mạch ARM 8\,GB: một lô 10 luồng qua PySpark mất vài giây (p95 7{,}5\,s), chủ yếu do chi phí cố định của mỗi lần gọi Spark chứ không phải do tính toán cây. Cùng mô hình qua ONNX Runtime đạt $\approx$10.000 luồng/giây với p95 1{,}2\,ms, tức gấp $\approx$7.200 lần PySpark, ở mức năng lượng mỗi luồng thấp hơn khoảng bốn bậc độ lớn. Khoảng cách này giải thích vì sao thông lượng của mọi chế độ triển khai ở mục sau bị giới hạn bởi bộ phân loại PySpark, và là cơ sở cho hướng phát triển xuất mô hình sang ONNX/TensorRT để suy luận trong khi vẫn giữ Spark cho huấn luyện.
+Luận văn triển khai mô hình dưới dạng \texttt{PipelineModel} của Spark để đồng nhất với pha huấn luyện phân tán: cùng một nền tảng vừa huấn luyện trên cụm vừa suy luận trên thiết bị. Để định lượng chi phí của sự đồng nhất này, luận văn chạy \emph{cùng một} rừng ngẫu nhiên đã triển khai (cùng 200 cây, cùng 30 đặc trưng) qua ba công cụ suy luận của chính hệ thống biên: PySpark (bản triển khai), NumPy (duyệt cây trực tiếp trên mảng, không JVM) và ONNX Runtime (CPU execution provider). Hai bản NumPy và ONNX được xuất từ chính mô hình Spark, và cả ba công cụ cho dự đoán trùng nhau 100\% trên 1.000 luồng phát lại, nên độ chính xác là như nhau và phép so sánh chỉ đo chi phí suy luận. Phép đo chạy trên nút phân loại với lô 10 luồng. Năng lượng báo cáo là phần hoạt động, đã trừ công suất nghỉ. Kết quả (Bảng~\ref{tab:engines_thesis}) cho thấy chi phí JVM/Spark rất lớn trên bo mạch ARM 8\,GB: một lô 10 luồng qua PySpark mất vài giây (p95 7{,}5\,s), chủ yếu do chi phí cố định của mỗi lần gọi Spark chứ không phải do tính toán cây. Cùng mô hình qua ONNX Runtime đạt $\approx$10.000 luồng/giây với p95 1{,}2\,ms, tức gấp $\approx$7.200 lần PySpark, ở mức năng lượng mỗi luồng thấp hơn khoảng bốn bậc độ lớn. Khoảng cách này giải thích vì sao thông lượng của mọi chế độ triển khai ở mục sau bị giới hạn bởi bộ phân loại PySpark, và là cơ sở cho hướng phát triển xuất mô hình sang ONNX/TensorRT để suy luận trong khi vẫn giữ Spark cho huấn luyện.
 
 \begin{table}[htbp]
 \centering
-\caption[Chi phí suy luận một nút của cùng một mô hình: PySpark, NumPy và ONNX]{Chi phí suy luận một nút của cùng một rừng ngẫu nhiên qua ba engine (Jetson~\#2, lô 10 luồng, dự đoán trùng nhau 100\%)}
+\caption[Chi phí suy luận một nút của cùng một mô hình: PySpark, NumPy và ONNX]{Chi phí suy luận một nút của cùng một rừng ngẫu nhiên qua ba công cụ (Jetson~\#2, lô 10 luồng, dự đoán trùng nhau 100\%)}
 \label{tab:engines_thesis}
 \renewcommand{\arraystretch}{1.1}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-\textbf{Engine} & \textbf{\shortstack{Thông lượng\\(luồng/giây)}} & \textbf{\shortstack{Độ trễ một lô\\p95 (ms)}} & \textbf{\shortstack{Năng lượng hoạt động\\/luồng (mJ)}} \\ \midrule
+\textbf{Công cụ} & \textbf{\shortstack{Thông lượng\\(luồng/giây)}} & \textbf{\shortstack{Độ trễ một lô\\p95 (ms)}} & \textbf{\shortstack{Năng lượng hoạt động\\/luồng (mJ)}} \\ \midrule
 PySpark (triển khai) & 1{,}4 & 7515 & 1506 \\
 NumPy                & 54{,}8 & 194 & 11{,}3 \\
 ONNX Runtime         & \textbf{10.092} & \textbf{1{,}2} & \textbf{0{,}087} \\
@@ -943,7 +963,7 @@ A1: Tách, cùng một bo$^{\ddagger}$ & 1 & 17{,}8 & 0{,}6 / 5{,}3 & 89{,}0 & \
 \textbf{A: Pipeline split} & 2 & \textbf{22{,}4} & 1{,}0 / 7{,}1 & 88{,}8 & 0{,}60 \\ \bottomrule
 \end{tabular*}
 
-\tabnote{\textbf{Cách đo.} Đo ngày 30/9/2026 (dòng A1: 12/10/2026), mô hình triển khai Random Forest SHAP Top-30, cổng lọc quantile 0{,}995, gom lô tối đa 20 luồng hoặc 1\,giây. Phát lại 10.000 luồng lấy từ tập kiểm tra CICIDS2017 (15{,}2\% tấn công); mỗi lượt gồm 15\,giây khởi động và 45\,giây tải. \emph{Thông lượng duy trì}: số dự đoán mỗi giây ở tốc độ gửi cao nhất mà cả 2 lần lặp đều có kết quả cho mọi luồng trong vòng 10\,giây sau cửa sổ tải (Bảng~\ref{tab:capacity_sweep}), lấy trung bình 2 lần lặp. \emph{Độ trễ đầu cuối}: từ nhãn thời gian gửi của từng luồng đến lúc có kết quả phân loại của luồng đó, tính trên mọi luồng được gửi trong cửa sổ tải, nên gồm cả thời gian chờ hàng đợi Kafka và chờ gom lô; p50/p95 là trung bình 2 lần lặp ở cùng tốc độ gửi. \emph{Bỏ qua tại cổng lọc}: tỷ lệ luồng cổng lọc kết luận benign, gộp mọi lượt chạy của chế độ. \emph{Năng lượng/dự đoán}: công suất toàn bo đo bằng \texttt{tegrastats} (cộng cả hai bo ở chế độ hai nút) chia cho tốc độ dự đoán của chính lượt đo công suất. Tốc độ dự đoán trong các lượt đo công suất lần lượt là 2{,}0 / 2{,}0 / 3{,}9 / 9{,}5 / 18{,}4 luồng/giây cho các dòng Một nút, Một nút + cổng lọc, B, C và A (dòng A1: 17{,}8 luồng/giây), nên có thể khác cột thông lượng duy trì. Recall tấn công thực đo, gộp mọi lượt chạy của chế độ, là 100\% khi không có cổng lọc (242 luồng tấn công) và 70{,}0\% ở chế độ A (2.990 luồng tấn công, 15 lượt chạy), khớp với recall 68{,}1\% của cổng lọc ở Bảng~\ref{tab:gate_oc}. $^{*}$Ở tốc độ gửi 3 luồng/giây, một nút có cổng lọc và không cổng lọc đều cho 2{,}4--2{,}5 dự đoán/giây. Cấu hình có cổng lọc chỉ bị xếp xuống mức 2 luồng/giây vì một trong hai lần lặp mất 10{,}6\,giây để xử lý hết phần tồn. $^{\dagger}$Cận dưới: ở mức 20 luồng/giây, một lần lặp theo kịp (17{,}1 luồng/giây), lần còn lại mất 12{,}3\,giây để xử lý hết phần tồn. $^{\ddagger}$Cổng lọc và bộ phân loại là hai tiến trình riêng trên cùng một bo. Chế độ này được đo bổ sung ngày 12/10/2026 với cùng bo mạch, mô hình và tệp phát lại, năng lượng đo ở 17{,}8 luồng/giây.}
+\tabnote{\textbf{Cách đo.} Đo ngày 30/9/2026 (dòng A1: 12/10/2026), mô hình triển khai Random Forest SHAP Top-30, cổng lọc quantile 0{,}995, gom lô tối đa 20 luồng hoặc 1\,giây. Phát lại 10.000 luồng lấy từ tập kiểm tra CICIDS2017 (15{,}2\% tấn công). Mỗi lượt gồm 15\,giây khởi động và 45\,giây tải. \emph{Thông lượng duy trì}: số dự đoán mỗi giây ở tốc độ gửi cao nhất mà cả 2 lần lặp đều có kết quả cho mọi luồng trong vòng 10\,giây sau cửa sổ tải (Bảng~\ref{tab:capacity_sweep}), lấy trung bình 2 lần lặp. \emph{Độ trễ đầu cuối}: từ nhãn thời gian gửi của từng luồng đến lúc có kết quả phân loại của luồng đó, tính trên mọi luồng được gửi trong cửa sổ tải, nên gồm cả thời gian chờ hàng đợi Kafka và chờ gom lô. p50/p95 là trung bình 2 lần lặp ở cùng tốc độ gửi. \emph{Bỏ qua tại cổng lọc}: tỷ lệ luồng cổng lọc kết luận benign, gộp mọi lượt chạy của chế độ. \emph{Năng lượng/dự đoán}: công suất toàn bo đo bằng \texttt{tegrastats} (cộng cả hai bo ở chế độ hai nút) chia cho tốc độ dự đoán của chính lượt đo công suất. Tốc độ dự đoán trong các lượt đo công suất lần lượt là 2{,}0 / 2{,}0 / 3{,}9 / 9{,}5 / 18{,}4 luồng/giây cho các dòng Một nút, Một nút + cổng lọc, B, C và A (dòng A1: 17{,}8 luồng/giây), nên có thể khác cột thông lượng duy trì. Recall tấn công thực đo, gộp mọi lượt chạy của chế độ, là 100\% khi không có cổng lọc (242 luồng tấn công) và 70{,}0\% ở chế độ A (2.990 luồng tấn công, 15 lượt chạy), khớp với recall 68{,}1\% của cổng lọc ở Bảng~\ref{tab:gate_oc}. $^{*}$Ở tốc độ gửi 3 luồng/giây, một nút có cổng lọc và không cổng lọc đều cho 2{,}4--2{,}5 dự đoán/giây. Cấu hình có cổng lọc chỉ bị xếp xuống mức 2 luồng/giây vì một trong hai lần lặp mất 10{,}6\,giây để xử lý hết phần tồn. $^{\dagger}$Cận dưới: ở mức 20 luồng/giây, một lần lặp theo kịp (17{,}1 luồng/giây), lần còn lại mất 12{,}3\,giây để xử lý hết phần tồn. $^{\ddagger}$Cổng lọc và bộ phân loại là hai tiến trình riêng trên cùng một bo. Chế độ này được đo bổ sung ngày 12/10/2026 với cùng bo mạch, mô hình và tệp phát lại, năng lượng đo ở 17{,}8 luồng/giây.}
 \end{table}
 
 \begin{figure}[!t]
@@ -984,15 +1004,122 @@ Bộ phân loại chạy riêng, recall ngoại tuyến & 99{,}8\% & 1{,}8\% \\ 
 
 \textbf{So với số liệu đo trước.} Một lượt đo trước đó của cùng hệ thống ghi nhận 62{,}5 luồng/giây, p95 13\,ms và tỷ lệ bỏ qua 95{,}8\% cho pipeline split. Phép đo đó chỉ đếm các dự đoán ghi được trong cửa sổ tải và chỉ tính độ trễ suy luận của từng nút, nên bỏ sót các luồng còn nằm trong hàng đợi của bộ phân loại PySpark. Mô hình triển khai khi đó cũng dùng danh sách đặc trưng cũ. Các số liệu ở mục này thay thế toàn bộ số liệu đó.
 
+\subsection{Phân tích các trường hợp dự đoán sai}
+\label{sec:error_analysis}
+Để xác định luồng nào bị sót và vì sao, cổng lọc và rừng ngẫu nhiên đang triển khai được chạy ngoại tuyến trên toàn bộ tập kiểm tra (447.275 luồng), dùng đúng các tệp mô hình trên bo mạch: autoencoder với ngưỡng quantile 0{,}995 trên 77 đặc trưng, và bản ONNX của rừng cây trên SHAP Top-30 (dự đoán trùng 100\% với bản PySpark, Bảng~\ref{tab:engines_thesis}). Ở ngưỡng triển khai, phép chạy này tái lập đúng điểm vận hành của Bảng~\ref{tab:gate_oc}: cổng lọc chuyển tiếp 68{,}07\% luồng tấn công và 0{,}49\% luồng benign. Bảng~\ref{tab:error_by_class} tách kết quả theo từng lớp.
+
+\begin{table}[htbp]
+\centering
+\caption[Tỷ lệ phát hiện theo từng lớp của cổng lọc, bộ phân loại và cả hệ thống]{Tỷ lệ luồng được cổng lọc chuyển tiếp, được bộ phân loại chạy riêng gán Attack, và được cả hệ thống gán Attack, theo từng lớp trên tập kiểm tra CICIDS2017 (quantile 0{,}995)}
+\label{tab:error_by_class}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrccc@{}}
+\toprule
+\textbf{Lớp} & \textbf{Số luồng} & \textbf{\shortstack{Cổng lọc\\chuyển tiếp (\%)}} & \textbf{\shortstack{Bộ phân loại\\riêng: Attack (\%)}} & \textbf{\shortstack{Cả hệ thống:\\Attack (\%)}} \\ \midrule
+Benign & 380.119 & 0{,}5 & 0{,}1 & 0{,}0 \\
+DoS Hulk & 34.446 & 84{,}8 & 99{,}8 & 84{,}8 \\
+DDoS & 25.694 & 58{,}3 & 100{,}0 & 58{,}3 \\
+DoS GoldenEye & 2.020 & 40{,}6 & 99{,}0 & 40{,}6 \\
+FTP-Patator & 1.147 & 0{,}0 & 99{,}8 & 0{,}0 \\
+DoS slowloris & 1.068 & 37{,}7 & 99{,}7 & 37{,}7 \\
+DoS Slowhttptest & 1.023 & 25{,}4 & 99{,}8 & 25{,}4 \\
+SSH-Patator & 642 & 0{,}0 & 94{,}5 & 0{,}0 \\
+PortScan & 383 & 2{,}9 & 99{,}0 & 2{,}9 \\
+Web Attack -- Brute Force & 311 & 0{,}0 & 90{,}0 & 0{,}0 \\
+Bot & 290 & 3{,}8 & 84{,}5 & 3{,}8 \\
+Web Attack -- XSS & 111 & 0{,}0 & 91{,}0 & 0{,}0 \\
+Infiltration & 12 & 41{,}7 & 66{,}7 & 33{,}3 \\
+Web Attack -- Sql Injection & 6 & 0{,}0 & 50{,}0 & 0{,}0 \\
+Heartbleed & 3 & 100{,}0 & 100{,}0 & 100{,}0 \\
+\bottomrule
+\end{tabular*}
+\tabnote{Với lớp Benign, các cột là tỷ lệ báo nhầm: cổng lọc chuyển tiếp 0{,}49\%, bộ phân loại chạy riêng gán Attack cho 328 luồng (0{,}09\%), cả hệ thống chỉ 1 luồng. Hai tầng nối tiếp nên một luồng tấn công chỉ được phát hiện khi cả hai tầng cùng đúng.}
+\end{table}
+
+Có ba nhận xét. Thứ nhất, \textbf{hầu như mọi lỗi của hệ thống đến từ cổng lọc}. Trong 21.446 luồng tấn công bị sót, 21.445 luồng bị cổng lọc bỏ qua và chỉ một luồng (Infiltration) bị bộ phân loại bỏ sót. Kết quả này khớp với lượt phát lại trên bo mạch, nơi cả 463 luồng bị sót đều do cổng lọc (Bảng~\ref{tab:edge_2018}). Thứ hai, \textbf{cổng lọc chỉ nhạy với tấn công làm thay đổi mạnh thống kê luồng}. Các tấn công khối lượng lớn được chuyển tiếp nhiều (DoS Hulk 84,8\%, DDoS 58,3\%). Các tấn công có lưu lượng giống phiên bình thường thì bị bỏ qua gần như toàn bộ: dò mật khẩu FTP/SSH-Patator (0\%), ba loại Web Attack (0\%), PortScan (2,9\%) và Bot (3,8\%). Đây là giới hạn của một autoencoder chỉ học từ lưu lượng benign: luồng đăng nhập sai mật khẩu hay một yêu cầu HTTP chứa mã độc có sai số tái tạo không khác luồng bình thường. Thứ ba, \textbf{bộ phân loại chạy riêng mắc rất ít lỗi}: recall 99{,}66\% và precision 99{,}51\% trên tập kiểm tra. Điểm yếu của nó tập trung ở các lớp hiếm: Bot (84,5\%), ba loại Web Attack (50--91\%) và Infiltration (66,7\%), cùng nhóm lớp yếu đã thấy ở đánh giá đa lớp (Mục~\ref{sec:multiclass}).
+
+\textbf{Đánh đổi giữa ngưỡng, recall và thông lượng.} Bảng~\ref{tab:gate_threshold_tp} mở rộng Bảng~\ref{tab:gate_oc} thành recall và precision của \emph{cả hệ thống} theo ngưỡng, kèm thông lượng ước tính của chế độ pipeline split. Thông lượng được ước tính từ một quan hệ đo được: chế độ này bị giới hạn bởi bộ phân loại PySpark, vốn xử lý được khoảng 2{,}45 luồng/giây. Lượt đo trên CICIDS2017 cho $22{,}4 \times 11{,}0\% \approx 2{,}46$, và lượt đo trên CSE-CIC-IDS2018 cho $8 \times 30{,}4\% \approx 2{,}43$ (Bảng~\ref{tab:edge_2018}). Do đó thông lượng duy trì xấp xỉ $2{,}45$ chia cho tỷ lệ luồng được chuyển tiếp. Đây là ước tính, chưa phải số đo trên bo mạch.
+
+\begin{table}[htbp]
+\centering
+\caption[Recall, precision của cả hệ thống và thông lượng ước tính theo ngưỡng cổng lọc]{Recall, precision của cả hệ thống (tập kiểm tra CICIDS2017) và thông lượng ước tính của chế độ pipeline split với bộ phân loại PySpark, theo ngưỡng cổng lọc}
+\label{tab:gate_threshold_tp}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Quantile} & \textbf{\shortstack{Chuyển tiếp\\(\%)}} & \textbf{\shortstack{Recall\\hệ thống (\%)}} & \textbf{\shortstack{Precision\\hệ thống (\%)}} & \textbf{\shortstack{Thông lượng ước tính\\(luồng/giây)}} \\ \midrule
+0{,}90  & 21{,}3 & 84{,}5 & 99{,}86 & $\approx$11 \\
+0{,}95  & 15{,}6 & 75{,}7 & 99{,}85 & $\approx$15 \\
+0{,}975 & 13{,}4 & 75{,}0 & 99{,}85 & $\approx$18 \\
+0{,}99  & 11{,}7 & 72{,}3 & 99{,}996 & $\approx$20 \\
+\textbf{0{,}995} & \textbf{10{,}6} & \textbf{68{,}1} & \textbf{99{,}998} & \textbf{22{,}4 (đo)} \\
+0{,}999 & 6{,}1  & 39{,}8 & 100{,}00 & chưa đo \\
+Không cổng lọc & 100 & 99{,}7 & 99{,}51 & 2{,}5 (đo, Bảng~\ref{tab:edge_modes}) \\
+\bottomrule
+\end{tabular*}
+\tabnote{Thông lượng ước tính $= 22{,}4 \times 10{,}63 / \text{tỷ lệ chuyển tiếp}$, tức giữ nguyên năng lực khoảng 2{,}45 luồng/giây của bộ phân loại PySpark. Ở quantile 0{,}999 bộ phân loại không còn là nút thắt duy nhất, nên không ước tính. Độ trễ p95 không ước tính được theo cách này. Khi bộ phân loại còn theo kịp, p95 do thời gian một lô PySpark chi phối (5--7\,giây, Bảng~\ref{tab:capacity_sweep}).}
+\end{table}
+
+Với bộ phân loại PySpark, hạ ngưỡng đổi recall lấy thông lượng gần như tuyến tính, nhưng không vượt được khoảng 85\%: ngay ở quantile 0{,}90, cổng lọc vẫn bỏ qua toàn bộ luồng FTP/SSH-Patator và hơn 94\% luồng Web Attack và Bot, dù đã chuyển nhầm 10\% luồng benign. Vì vậy chỉnh ngưỡng không phải là cách cải thiện căn bản. Cách căn bản là bỏ nút thắt PySpark để không cần cổng lọc nữa, trình bày ở mục tiếp theo.
+
+\subsection{Thay công cụ suy luận bằng ONNX Runtime trên cụm biên}
+\label{sec:onnx_edge}
+Mục~\ref{sec:engine-baseline-thesis} đo được rằng cùng một rừng cây chạy qua ONNX Runtime nhanh hơn PySpark khoảng 7.200 lần trên một nút. Để kiểm tra lợi thế này có giữ được trong toàn hệ thống hay không, bộ phân loại trên bo mạch được chuyển sang ONNX Runtime (\texttt{EDGE\_ENGINE=onnx}) và các chế độ triển khai được đo lại ngày 12--13/10/2026. Các lượt đo dùng cùng bo mạch, cùng rừng cây 200 cây, cùng cổng lọc, cùng tệp phát lại 10.000 luồng và cùng quy tắc ``theo kịp'' như Bảng~\ref{tab:capacity_sweep}. Bộ phát được viết lại để giữ đúng tốc độ gửi tới khoảng 1.000 luồng/giây. Độ lệch đồng hồ giữa máy phát và bo mạch được đo trước và sau mỗi lượt rồi trừ đi. Lượt nào có độ lệch thay đổi quá 50\,ms bị loại khỏi phép tính độ trễ. Kết quả ở Bảng~\ref{tab:onnx_edge}.
+
+\begin{table}[htbp]
+\centering
+\caption[Các chế độ triển khai khi bộ phân loại chạy bằng ONNX Runtime]{Các chế độ triển khai khi bộ phân loại chạy bằng ONNX Runtime, so với pipeline split dùng PySpark (mức tải cao nhất còn theo kịp)}
+\label{tab:onnx_edge}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Chế độ} & \textbf{Số bo} & \textbf{\shortstack{Gửi / dự đoán\\(luồng/s)}} & \textbf{\shortstack{Độ trễ\\p50 / p95 (s)}} & \textbf{\shortstack{Recall\\tấn công (\%)}} & \textbf{\shortstack{Năng lượng\\(J/dự đoán)}} \\ \midrule
+PySpark, pipeline split$^{a}$ & 2 & 30 / 22{,}4 & 1{,}0 / 7{,}1 & 70{,}0 & 0{,}60 \\ \midrule
+ONNX, 1 nút, không cổng lọc & 1 & 100 / 92{,}7 & 0{,}15 / 0{,}96 & \textbf{99{,}7} & \textbf{0{,}047} \\
+ONNX, 1 nút, có cổng lọc & 1 & 200 / 172{,}1 & 2{,}9 / 5{,}5 & 69{,}3 & 0{,}047 \\
+ONNX, pipeline split & 2 & 200 / 181{,}1 & 1{,}6 / 3{,}0 & 69{,}3 & 0{,}048 \\
+ONNX, 2 nút, không cổng lọc & 2 & 300 / 287{,}8 & 0{,}49 / 1{,}1 & \textbf{99{,}8} & 0{,}049 \\
+ONNX, 2 nút, có cổng lọc & 2 & 300 / 288{,}4 & 0{,}11 / 0{,}47 & 69{,}7 & 0{,}049 \\
+\bottomrule
+\end{tabular*}
+\tabnote{$^{a}$Số đo từ Bảng~\ref{tab:edge_modes}. Các chế độ ONNX 2 nút là horizontal: cả hai bo cùng chạy toàn bộ pipeline, mỗi bo nhận một nửa lưu lượng. Mỗi mức tải chạy 2 lần lặp (15\,giây khởi động, 45\,giây tải). Một mức đạt khi cả hai lần lặp đều có kết quả cho mọi luồng trong vòng 10\,giây sau cửa sổ tải. Độ trễ và recall là trung bình các lần lặp ở mức đó. Năng lượng là công suất toàn bo (cộng cả hai bo ở chế độ hai nút) chia cho tốc độ dự đoán, đo ở 100 luồng/giây cho các chế độ một nút và 200 luồng/giây cho các chế độ hai nút. Với ONNX, công suất khi có tải chỉ cao hơn lúc nghỉ 0{,}03--0{,}3\,W.}
+\end{table}
+
+Có ba kết quả. (i) \textbf{Bỏ cổng lọc thì recall trở về mức của bộ phân loại.} Không có cổng lọc, một bo mạch duy trì khoảng 93 dự đoán/giây với recall 99{,}7\%, tức gấp khoảng 4 lần thông lượng và cao hơn gần 30 điểm phần trăm recall so với pipeline split dùng PySpark trên hai bo. (ii) \textbf{Với ONNX, cổng lọc gần như hết tác dụng giảm tải.} Trên một bo, cổng lọc nâng mức theo kịp từ 100 lên 200 luồng/giây nhưng đẩy p95 lên 5{,}5\,giây. Trên hai bo ở chế độ horizontal, có hay không có cổng lọc đều đạt 300 luồng/giây, trong khi cổng lọc vẫn làm recall giảm từ 99{,}8\% xuống 69{,}7\%. Nút thắt lúc này chuyển sang đường ghi kết quả: mỗi luồng cần một lần đọc Kafka và một lệnh INSERT vào PostgreSQL qua Wi-Fi. (iii) \textbf{Năng lượng mỗi dự đoán giảm hơn 12 lần} (0{,}047--0{,}049\,J so với 0{,}60\,J), vì bo mạch gần như ở trạng thái nghỉ và công suất được chia cho nhiều dự đoán hơn.
+
+Như vậy, với ONNX Runtime, cấu hình nên dùng là \emph{không có cổng lọc}: hệ thống giữ recall của bộ phân loại (99{,}7--99{,}8\%) ở 100 luồng/giây trên một bo và 300 luồng/giây trên hai bo, độ trễ p95 khoảng 1\,giây. Cổng lọc chỉ còn đáng dùng khi công cụ suy luận chậm như PySpark.
+
+\textbf{Vì sao bản triển khai chính vẫn dùng PySpark.} Phiên bản đo ở các mục trước giữ PySpark vì hai lý do. Thứ nhất, phạm vi đề tài là đánh giá trọn nền tảng Spark từ huấn luyện đến suy luận, và việc giữ nguyên nền tảng cho phép đo chính xác chi phí của lựa chọn đó (Mục~\ref{sec:engine-baseline-thesis}). Thứ hai, chuyển sang ONNX có một rào cản kỹ thuật cụ thể: Spark MLlib không có công cụ xuất ONNX chính thức, và các công cụ phổ biến (skl2onnx, onnxmltools) không đọc được \texttt{PipelineModel} của Spark. Còn huấn luyện lại bằng scikit-learn thì không còn là mô hình đã được chọn và đánh giá theo quy trình loại trừ rò rỉ. Luận văn vì vậy viết riêng một bộ chuyển đổi. Bộ này đọc trực tiếp bảng nút cây mà Spark lưu dưới dạng Parquet và ánh xạ sang toán tử \texttt{TreeEnsembleClassifier} của ONNX, cùng toán tử \texttt{Scaler} cho bước \texttt{StandardScaler}. Kết quả được kiểm chứng bằng cách so khớp xác suất và nhãn với bản PySpark (trùng 100\%). Rào cản này đã được giải quyết, nên ONNX là cấu hình suy luận được khuyến nghị. Mỗi lần huấn luyện lại trên Spark chỉ cần thêm bước xuất và kiểm chứng.
+
 \section{Thảo luận và so sánh tổng hợp}
 Kết quả thực nghiệm cho thấy lựa chọn đặc trưng dựa trên \ac{shap} là hướng tiếp cận phù hợp cho hệ thống \ac{ids} trên bộ dữ liệu CICIDS2017: dưới cấu hình đánh giá loại trừ rò rỉ dữ liệu, \ac{shap} Top-30 giữ được hiệu năng gần như nguyên vẹn trong khi cắt 61\% số đặc trưng. Ngược lại, học tổ hợp không mang lại lợi thế trên chính cấu hình này: Hybrid Bagging đạt F1 0{,}9966 và Soft Voting đạt 0{,}9967, đều thấp hơn \ac{xgb} đơn lẻ (0{,}9970). Học tổ hợp chỉ vượt mô hình đơn ở những cấu hình mà mô hình đơn yếu hơn (\ac{rf} Top-30: 0{,}9938 so với 0{,}9922; \ac{pca} $k$=40: 0{,}9940 so với 0{,}9939), nghĩa là nó bù cho bộ đặc trưng kém chứ không tạo thêm hiệu năng phân loại. Chi phí đi kèm lại lớn: trên \ac{shap} Top-30, Hybrid Bagging cần 4909\,giây huấn luyện (so với 1226\,giây của \ac{xgb}), 46{,}6\,giây dự đoán (so với 7{,}1\,giây) và mô hình nặng 7{,}15\,MB, gấp khoảng ba lần \ac{xgb} (2{,}37\,MB). Vì vậy cấu hình triển khai lên thiết bị biên là một \emph{mô hình đơn} trên \ac{shap} Top-30, không phải học tổ hợp.
 
-Khi triển khai trên cụm hai Jetson Orin Nano Super, Random Forest với SHAP Top-30 đặc trưng (F1 0{,}9959 trên tập kiểm tra) sau cổng lọc autoencoder duy trì được 22{,}4 luồng/giây ở chế độ pipeline split, với độ trễ đầu cuối trung vị khoảng 1\,giây, p95 7{,}1\,giây và 0{,}60\,J mỗi dự đoán. Cái giá là recall tấn công 69{,}5\% (F1 0{,}820, precision 100\%) khi phát lại trọn 10.000 luồng, và mọi luồng bị sót đều do cổng lọc bỏ qua. Trên lưu lượng CSE-CIC-IDS2018, cùng pipeline chỉ phát hiện dưới 1\% luồng tấn công và thông lượng giảm còn khoảng 8 luồng/giây, nên mỗi mạng mới cần hiệu chỉnh cổng lọc và huấn luyện lại bộ phân loại. Triển khai \ac{ids} học máy trên thiết bị biên vì vậy khả thi cho cảnh báo gần thời gian thực, và nút thắt nằm ở bộ phân loại PySpark: cùng mô hình chạy qua ONNX Runtime nhanh hơn khoảng 7.200 lần, nên đây là hướng cải thiện trực tiếp nhất.
+Khi triển khai trên cụm hai Jetson Orin Nano Super, Random Forest với SHAP Top-30 đặc trưng (F1 0{,}9959 trên tập kiểm tra) sau cổng lọc autoencoder duy trì được 22{,}4 luồng/giây ở chế độ pipeline split, với độ trễ đầu cuối trung vị khoảng 1\,giây, p95 7{,}1\,giây và 0{,}60\,J mỗi dự đoán. Cái giá là recall tấn công 69{,}5\% (F1 0{,}820, precision 100\%) khi phát lại trọn 10.000 luồng, và mọi luồng bị sót đều do cổng lọc bỏ qua. Trên lưu lượng CSE-CIC-IDS2018, cùng pipeline chỉ phát hiện dưới 1\% luồng tấn công và thông lượng giảm còn khoảng 8 luồng/giây, nên mỗi mạng mới cần hiệu chỉnh cổng lọc và huấn luyện lại bộ phân loại. Triển khai \ac{ids} học máy trên thiết bị biên vì vậy khả thi cho cảnh báo gần thời gian thực, và nút thắt nằm ở bộ phân loại PySpark. Khi thay bằng ONNX Runtime và bỏ cổng lọc, một bo mạch duy trì khoảng 93 dự đoán/giây với recall 99{,}7\% và p95 khoảng 1\,giây (Mục~\ref{sec:onnx_edge}).
 
-\subsection{Vai trò của Apache Spark và lựa chọn engine suy luận}
+\textbf{Từ đánh giá ngoại tuyến đến hệ thống hoàn chỉnh.} Con số F1 khoảng 0{,}997 của đánh giá ngoại tuyến không phải năng lực của hệ thống đã triển khai. Bảng~\ref{tab:offline_vs_system} đặt các con số này cạnh nhau. Khoảng cách giữa F1 ngoại tuyến 0{,}9959 và recall 69{,}5\% của hệ thống không đến từ mô hình: bộ phân loại chạy riêng vẫn đạt recall 99{,}7--99{,}8\% cả ngoại tuyến lẫn trên bo mạch. Khoảng cách này hoàn toàn do cổng lọc, thành phần được thêm vào để bù cho sự chậm của PySpark (Mục~\ref{sec:error_analysis}).
+
+\begin{table}[htbp]
+\centering
+\caption[Từ đánh giá ngoại tuyến đến hệ thống triển khai]{Hiệu năng phát hiện của cùng rừng ngẫu nhiên SHAP Top-30 từ đánh giá ngoại tuyến đến hệ thống triển khai trên cụm biên}
+\label{tab:offline_vs_system}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Recall (\%)} & \textbf{F1} & \textbf{\shortstack{Thông lượng\\(luồng/giây)}} & \textbf{Nguồn} \\ \midrule
+Ngoại tuyến, tập kiểm tra & 99{,}7 & 0{,}9959 & -- & Mục~\ref{sec:error_analysis} \\
+PySpark, pipeline split & 69{,}5 & 0{,}820 & 22{,}4 & Bảng~\ref{tab:edge_modes} \\
+ONNX, 1 nút, không cổng lọc & 99{,}7 & -- & 92{,}7 & Bảng~\ref{tab:onnx_edge} \\
+ONNX, 2 nút, không cổng lọc & 99{,}8 & -- & 287{,}8 & Bảng~\ref{tab:onnx_edge} \\
+\bottomrule
+\end{tabular*}
+\tabnote{Dòng ngoại tuyến: bản ONNX của mô hình đang triển khai chạy riêng trên toàn bộ tập kiểm tra (447.275 luồng), không qua cổng lọc. Các dòng hệ thống là số đo khi phát lại 10.000 luồng (15{,}2\% tấn công) trên bo mạch. F1 của các dòng ONNX không được tính trong các lượt đo thông lượng.}
+\end{table}
+
+\subsection{Vai trò của Apache Spark và lựa chọn công cụ suy luận}
 \label{sec:spark_role}
 Kết quả ở Bảng~\ref{tab:engines_thesis} đặt ra câu hỏi: nếu cùng mô hình chạy qua ONNX Runtime nhanh hơn PySpark khoảng 7.200 lần (ở lô 10 luồng) và PySpark là nút thắt của mọi chế độ triển khai, thì Spark đóng vai trò gì trong hệ thống? Luận văn tách câu trả lời theo hai pha.
 
-\textbf{Pha dữ liệu và huấn luyện: Spark là nền tảng xử lý.} Toàn bộ các bước nặng về dữ liệu chạy trên Spark, trên cụm hai Jetson hoặc trên một Jetson ở chế độ cục bộ: gộp 8 tệp CSV, làm sạch, loại trùng lặp ở mức đặc trưng trên khoảng 2{,}5 triệu luồng (gom nhóm theo vector 77 chiều), chia tập; huấn luyện tám mô hình và hai mô hình học tổ hợp; \ac{pca} và xếp hạng đặc trưng; Grid Search kết hợp kiểm định chéo (riêng Random Forest mất khoảng 21.500\,giây trên cụm); sáu lần lấy mẫu lại cho kiểm định thống kê; tiền xử lý 16{,}2 triệu luồng thô của CSE-CIC-IDS2018 cho đánh giá liên bộ. Với vài triệu luồng (vài GB) như hiện tại, một máy chủ đủ mạnh chạy pandas/scikit-learn cũng xử lý được. Giá trị của Spark ở quy mô này vì vậy không nằm ở tốc độ mà ở ba điểm: (i) cùng một mã nguồn chạy được trên một máy, trên cụm Jetson 8\,GB và trên cụm lớn hơn khi dữ liệu tăng, mà không phải viết lại; (ii) tiền xử lý, chuẩn hóa và mô hình được đóng gói thành một \texttt{PipelineModel} duy nhất, tránh lệch giữa tiền xử lý lúc huấn luyện và lúc suy luận; (iii) việc huấn luyện lại định kỳ, cần thiết khi đưa hệ thống sang mạng mới (Mục~\ref{sec:cross-dataset}, Bảng~\ref{tab:edge_2018}), chạy được ngay trên cụm biên. Phạm vi ``dữ liệu lớn'' của đề tài do đó mới ở mức minh chứng khái niệm (Mục~\ref{c:ketluanvaphattrien}).
+\textbf{Pha dữ liệu và huấn luyện: Spark là nền tảng xử lý.} Toàn bộ các bước nặng về dữ liệu chạy trên Spark, trên cụm hai Jetson hoặc trên một Jetson ở chế độ cục bộ: gộp 8 tệp CSV, làm sạch, loại trùng lặp ở mức đặc trưng trên khoảng 2{,}5 triệu luồng (gom nhóm theo vector 77 chiều), chia tập, huấn luyện tám mô hình và hai mô hình học tổ hợp, \ac{pca} và xếp hạng đặc trưng, Grid Search kết hợp kiểm định chéo (riêng Random Forest mất khoảng 21.500\,giây trên cụm), sáu lần lấy mẫu lại cho kiểm định thống kê, và tiền xử lý 16{,}2 triệu luồng thô của CSE-CIC-IDS2018 cho đánh giá liên bộ. Với vài triệu luồng (vài GB) như hiện tại, một máy chủ đủ mạnh chạy pandas/scikit-learn cũng xử lý được. Giá trị của Spark ở quy mô này vì vậy không nằm ở tốc độ mà ở ba điểm: (i) cùng một mã nguồn chạy được trên một máy, trên cụm Jetson 8\,GB và trên cụm lớn hơn khi dữ liệu tăng, mà không phải viết lại, (ii) tiền xử lý, chuẩn hóa và mô hình được đóng gói thành một \texttt{PipelineModel} duy nhất, tránh lệch giữa tiền xử lý lúc huấn luyện và lúc suy luận, (iii) việc huấn luyện lại định kỳ, cần thiết khi đưa hệ thống sang mạng mới (Mục~\ref{sec:cross-dataset}, Bảng~\ref{tab:edge_2018}), chạy được ngay trên cụm biên. Phạm vi ``dữ liệu lớn'' của đề tài do đó mới ở mức minh chứng khái niệm (Mục~\ref{c:ketluanvaphattrien}).
 
-\textbf{Pha suy luận: PySpark không phù hợp cho suy luận theo từng luồng.} Spark được thiết kế cho xử lý theo lô lớn. Mỗi lần gọi \texttt{PipelineModel.transform} trên bo mạch tốn vài giây chi phí cố định (lập kế hoạch truy vấn, khởi tạo tác vụ JVM), bất kể lô 10 hay 1.000 luồng (Bảng~\ref{tab:batch_sweep}). Với \ac{ids} dạng luồng, lô phải nhỏ để độ trễ thấp, nên chi phí cố định này quyết định thông lượng. Luận văn giữ PySpark ở pha suy luận trong các phép đo để đồng nhất stack với pha huấn luyện và để định lượng chính xác cái giá của sự đồng nhất đó. Kết luận rút ra là kiến trúc nên tách hai mặt phẳng: Spark cho dữ liệu và huấn luyện, ONNX Runtime cho suy luận trên thiết bị biên. Việc chuyển đổi không làm thay đổi chất lượng phát hiện, vì rừng cây huấn luyện bằng Spark khi xuất sang ONNX cho dự đoán trùng 100\% với bản PySpark (Bảng~\ref{tab:engines_thesis}). Khi chuyển sang ONNX cho suy luận, các giá trị còn gắn với Spark là: huấn luyện và huấn luyện lại phân tán, tiền xử lý và loại trùng lặp dữ liệu quy mô lớn, chọn đặc trưng và tinh chỉnh siêu tham số, cùng phân tích theo lô dữ liệu luồng và cảnh báo đã lưu. Tích hợp ONNX vào pipeline triển khai và đo lại các chế độ là hướng phát triển ở Chương~\ref{c:ketluanvaphattrien}.
+\textbf{Pha suy luận: PySpark không phù hợp cho suy luận theo từng luồng.} Spark được thiết kế cho xử lý theo lô lớn. Mỗi lần gọi \texttt{PipelineModel.transform} trên bo mạch tốn vài giây chi phí cố định (lập kế hoạch truy vấn, khởi tạo tác vụ JVM), bất kể lô 10 hay 1.000 luồng (Bảng~\ref{tab:batch_sweep}). Với \ac{ids} dạng luồng, lô phải nhỏ để độ trễ thấp, nên chi phí cố định này quyết định thông lượng. Luận văn giữ PySpark ở pha suy luận trong các phép đo để đồng nhất nền tảng với pha huấn luyện và để định lượng chính xác cái giá của sự đồng nhất đó. Kết luận rút ra là kiến trúc nên tách hai mặt phẳng: Spark cho dữ liệu và huấn luyện, ONNX Runtime cho suy luận trên thiết bị biên. Việc chuyển đổi không làm thay đổi chất lượng phát hiện, vì rừng cây huấn luyện bằng Spark khi xuất sang ONNX cho dự đoán trùng 100\% với bản PySpark (Bảng~\ref{tab:engines_thesis}). Khi chuyển sang ONNX cho suy luận, các giá trị còn gắn với Spark là: huấn luyện và huấn luyện lại phân tán, tiền xử lý và loại trùng lặp dữ liệu quy mô lớn, chọn đặc trưng và tinh chỉnh siêu tham số, cùng phân tích theo lô dữ liệu luồng và cảnh báo đã lưu. Các chế độ triển khai với ONNX đã được đo ở Mục~\ref{sec:onnx_edge}: không có cổng lọc, hệ thống giữ recall 99{,}7--99{,}8\% ở 100--300 luồng/giây.
