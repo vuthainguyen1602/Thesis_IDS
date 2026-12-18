@@ -366,6 +366,11 @@ sorting=none, bibencoding=utf8, natbib=true, maxbibnames=99]{biblatex}
     % \input{chapters/council}
 
     \phantomsection
+    \addcontentsline{toc}{chapter}{\texorpdfstring{\MakeUppercase{Lời cam đoan}}{Lời cam đoan}}
+    \input{chapters/camdoan.tex}
+
+    \newpage
+    \phantomsection
     \addcontentsline{toc}{chapter}{\texorpdfstring{\MakeUppercase{Lời cảm ơn}}{Lời cảm ơn}}
     \input{chapters/ack.tex}
 
